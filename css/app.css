@@ -65,7 +65,7 @@
 
 /* ---------- 2. Nền tảng ---------- */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html { -webkit-text-size-adjust: 100%; background: var(--bg); overflow-y: scroll; scrollbar-gutter: stable; } /* luôn chừa thanh cuộn để các trang không lệch nhau khi chuyển */
+html { -webkit-text-size-adjust: 100%; background: var(--bg); scrollbar-gutter: stable; } /* luôn chừa thanh cuộn để các trang không lệch nhau khi chuyển */
 body {
   font: 400 16px/1.4 var(--font); color: var(--text); background: var(--bg);
   min-height: 100vh; min-height: 100dvh; overflow-x: hidden; overscroll-behavior-y: none;
@@ -147,7 +147,7 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
 
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 4px; }
 .seg button { min-height: 40px; border-radius: 999px; font-weight: 600; font-size: 15px; color: var(--muted); }
-.seg button.active { background: var(--text); color: var(--bg); }
+.seg button.active { background: var(--accent); color: var(--on-accent); }
 
 .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
 .chips::-webkit-scrollbar { display: none; }
