@@ -1,12 +1,8 @@
 /* css/wall.css (v2) — Tủ cúp: lưới cúp theo màu giao diện (không dùng ảnh nền) */
-.cabinet-wrap { max-width: 430px; margin: 0 auto; }
-.achievement-cabinet { position: relative; min-height: 100dvh; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-content: start; padding: calc(14px + env(safe-area-inset-top)) 16px calc(var(--tabbar-h) + 48px + env(safe-area-inset-bottom)); }
-.wall-bar { grid-column: 1 / -1; padding: 0 2px 8px; }
-.wall-title { display: grid; }
-.wall-title .eyebrow { color: var(--muted); font-size: 13px; font-weight: 600; }
-.wall-title b { font-size: 34px; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+/* Khung và tiêu đề dùng chung .screen/.topbar của app.css để chuyển trang không bị vênh */
+.achievement-cabinet { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-content: start; min-height: 40vh; }
 .wall-hint { position: fixed; z-index: 5; left: 50%; bottom: calc(var(--tabbar-h) + 26px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--muted); background: color-mix(in srgb, var(--surface) 85%, transparent); border: 1px solid var(--line); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); white-space: nowrap; pointer-events: none; }
-.wall-msg { grid-column: 1 / -1; text-align: center; color: var(--muted); margin-top: 60px; font-weight: 600; padding: 0 24px; }
+.wall-msg { grid-column: 1 / -1; text-align: center; color: var(--muted); margin-top: 40px; font-weight: 600; padding: 0 24px; }
 
 /* Ô cúp */
 .cup-slot { position: relative; aspect-ratio: 1 / 1; min-width: 0; overflow: visible; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); cursor: pointer; z-index: 2; }
