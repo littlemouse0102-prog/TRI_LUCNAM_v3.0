@@ -71,9 +71,19 @@
         renderAll();
     }
 
+    function renderProgress() {
+        const u = viewedMember || loggedInUser;
+        if (!u || !TLN.progress) return;
+        const uid = lower(u.id), nm = lower(u.name);
+        TLN.progress.update(activities
+            .filter((x) => x.uid === uid || (x.nm && x.nm === nm))
+            .map((x) => ({ t: x.t, swim: parseNum(x.a.swim), bike: parseNum(x.a.bike), run: parseNum(x.a.run) })), activeSport);
+    }
+
     function renderAll() {
         renderBasicProfile();
         showMetrics();
+        renderProgress();
         renderActivities();
         renderAchievements();
         updatePieChart();
@@ -152,6 +162,7 @@
         document.querySelectorAll("#sportChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.sport === sport));
         activeSport = sport;
         showMetrics();
+        renderProgress();
     }
 
     /* ---------- Hoạt động ---------- */
@@ -255,6 +266,7 @@
         $("mainSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) switchMainTab(b.dataset.tab); });
         $("sportChips").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) filterSport(b.dataset.sport); });
 
+        if (TLN.progress) TLN.progress.mount($("progressMount"));
         loadClub();
     });
 })();
