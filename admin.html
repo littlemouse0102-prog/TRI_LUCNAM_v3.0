@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi" data-ui="v2">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Quản trị · Triathlon Lục Nam</title>
+    <link rel="icon" type="image/png" href="avatars/TRILN.png">
+    <link rel="apple-touch-icon" href="avatars/TRILN.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Triathlon Lục Nam">
+    <link rel="manifest" href="manifest.json">
+
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chống nháy màu: áp chế độ sáng/tối + màu nhấn trước khi vẽ trang -->
+    <script>try{var l=localStorage,m=l.getItem('tln_mode'),n=+l.getItem('app_theme')||1,
+    A=['','#c6f432','#94a3b8','#34d399','#818cf8','#a78bfa','#fb7185','#fbbf24','#22d3ee','#38bdf8','#2dd4bf','#e879f9','#a3e635','#fb923c','#f87171','#facc15','#c084fc','#f4f4f5','#7dd3fc','#bd93f9','#d6a77a'],
+    r=document.documentElement;if(m==='light'||m==='dark')r.setAttribute('data-mode',m);
+    r.style.setProperty('--accent',A[n]||A[1]);}catch(e){}</script>
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<main class="screen">
+
+    <header class="topbar">
+        <div>
+            <div class="eyebrow">Khu vực quản trị</div>
+            <h1>Admin</h1>
+        </div>
+        <button class="icon-btn" type="button" aria-label="Giao diện" data-open-settings><i class="fa-solid fa-sliders"></i></button>
+    </header>
+
+    <!-- Thẻ quản trị viên -->
+    <section class="tile hero">
+        <img id="adminCardAvatar" class="avatar xl" alt="" src="avatars/default.png">
+        <div class="hero-txt">
+            <h2 id="adminName">Đang tải...</h2>
+            <div class="sub" id="adminCode">Mã số: --</div>
+            <div class="sub"><i class="fa-solid fa-calendar-day"></i> <span id="currentDate">--/--/----</span></div>
+        </div>
+    </section>
+
+    <!-- Thống kê -->
+    <div class="h2"><h2>Tổng quan</h2></div>
+    <section class="bento">
+        <article class="tile s2"><div class="cap">THÀNH VIÊN</div><div class="num mid" id="statMembers">--</div></article>
+        <article class="tile s2"><div class="cap">HÔM NAY</div><div class="num mid" id="statActivities">--</div></article>
+        <article class="tile accent s2"><div class="cap">TỔNG CÚP</div><div class="num mid" id="statCups">--</div></article>
+        <article class="tile s2 k-swim"><div class="cap"><span class="dot"></span> BƠI</div><div class="num mid" id="statSwim">--</div></article>
+        <article class="tile s2 k-bike"><div class="cap"><span class="dot"></span> ĐẠP</div><div class="num mid" id="statBike">--</div></article>
+        <article class="tile s2 k-run"><div class="cap"><span class="dot"></span> CHẠY</div><div class="num mid" id="statRun">--</div></article>
+    </section>
+
+    <div class="h2"><h2>Dẫn đầu từng môn</h2></div>
+    <div class="list">
+        <div class="row"><span class="emoji">🏊</span><div class="grow"><div class="title" id="topSwimName">--</div></div><b class="num" id="topSwimVal">-- km</b></div>
+        <div class="row"><span class="emoji">🚴</span><div class="grow"><div class="title" id="topBikeName">--</div></div><b class="num" id="topBikeVal">-- km</b></div>
+        <div class="row"><span class="emoji">🏃</span><div class="grow"><div class="title" id="topRunName">--</div></div><b class="num" id="topRunVal">-- km</b></div>
+    </div>
+
+    <!-- Quản lý -->
+    <div class="h2"><h2>Khu vực quản lý</h2></div>
+    <div class="list manage">
+        <button type="button" class="row" data-act="members"><i class="fa-solid fa-address-book"></i><div class="grow"><div class="title">Quản lý thành viên</div></div><i class="fa-solid fa-chevron-right chev"></i></button>
+        <button type="button" class="row" data-act="add"><i class="fa-solid fa-user-plus"></i><div class="grow"><div class="title">Thêm thành viên mới</div></div><i class="fa-solid fa-chevron-right chev"></i></button>
+        <button type="button" class="row" data-act="pin"><i class="fa-solid fa-key"></i><div class="grow"><div class="title">Đặt lại mã PIN</div></div><i class="fa-solid fa-chevron-right chev"></i></button>
+        <button type="button" class="row" data-act="activities"><i class="fa-solid fa-pen-to-square"></i><div class="grow"><div class="title">Sửa thành tích</div><div class="sub">Chỉnh số liệu một buổi tập</div></div><i class="fa-solid fa-chevron-right chev"></i></button>
+    </div>
+
+    <button class="btn danger logout-btn" type="button" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</button>
+</main>
+
+<nav class="tabbar" data-active="admin"></nav>
+
+<!-- Các bảng trượt -->
+<template id="membersTpl">
+    <h2 class="sheet-title">Danh sách thành viên</h2>
+    <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="memberSearch" type="search" placeholder="Tìm thành viên..." autocomplete="off"></div>
+    <div class="list scroll-list" id="membersContainerList"></div>
+</template>
+
+<template id="addTpl">
+    <form id="addMemberForm" novalidate>
+        <h2 class="sheet-title">Thêm thành viên</h2>
+        <div class="stack">
+            <div class="field"><label for="addName">Họ tên</label><input type="text" id="addName" autocomplete="off" placeholder="Ví dụ: NAM"></div>
+            <div class="field"><label for="addPin">Mã PIN đăng nhập (4–6 số)</label><input type="password" id="addPin" inputmode="numeric" autocomplete="new-password" placeholder="••••••"></div>
+            <div class="field"><label for="addRole">Vai trò</label>
+                <select id="addRole"><option value="MEMBER">MEMBER</option><option value="ADMIN">ADMIN</option></select></div>
+            <button class="btn" type="submit">Thêm thành viên</button>
+        </div>
+    </form>
+</template>
+
+<template id="pinTpl">
+    <form id="resetPinForm" novalidate>
+        <h2 class="sheet-title">Đặt lại mã PIN</h2>
+        <div class="stack">
+            <div class="field"><label for="resetUserSelect">Thành viên</label><select id="resetUserSelect"></select></div>
+            <div class="field"><label for="resetNewPin">Mã PIN mới (4–6 số)</label><input type="password" id="resetNewPin" inputmode="numeric" autocomplete="new-password" placeholder="••••••"></div>
+            <button class="btn" type="submit">Cập nhật mã PIN</button>
+        </div>
+    </form>
+</template>
+
+<template id="actListTpl">
+    <h2 class="sheet-title">Sửa thành tích</h2>
+    <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="actSearch" type="search" placeholder="Tìm theo tên thành viên..." autocomplete="off"></div>
+    <div class="list scroll-list" id="actListBox"></div>
+</template>
+
+<template id="editTpl">
+    <form id="editActivityForm" novalidate>
+        <h2 class="sheet-title">Sửa buổi tập</h2>
+        <p class="hint" id="editWho"></p>
+        <div class="field-row">
+            <div class="field"><label for="editSwim">🏊 Bơi (m)</label><input id="editSwim" type="text" inputmode="numeric" autocomplete="off"></div>
+            <div class="field"><label for="editBike">🚴 Đạp (km)</label><input id="editBike" type="text" inputmode="decimal" autocomplete="off"></div>
+            <div class="field"><label for="editRun">🏃 Chạy (km)</label><input id="editRun" type="text" inputmode="decimal" autocomplete="off"></div>
+        </div>
+        <div class="stack" style="margin-top:16px">
+            <button class="btn" type="submit">Lưu thay đổi</button>
+            <button class="btn ghost" type="button" id="editBack">Quay lại danh sách</button>
+        </div>
+    </form>
+</template>
+
+<script src="js/api.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/admin.js" defer></script>
+</body>
+</html>
