@@ -20,7 +20,7 @@
 .search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .search input { width: 100%; min-height: 44px; padding: 0 14px 0 40px; font-size: 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); }
 .search input:focus { outline: none; border-color: var(--accent); }
-.scroll-list { max-height: 52dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--surface-2); border: 0; }
+.scroll-list { max-height: 52dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--surface-2); border: 0; }
 .row .avatar-s { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--surface); flex-shrink: 0; }
 .row .sub { white-space: normal; }
 .row .edit-btn { flex-shrink: 0; }
