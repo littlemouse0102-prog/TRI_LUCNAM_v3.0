@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi" data-ui="v2">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Cá nhân · Triathlon Lục Nam</title>
+    <link rel="icon" type="image/png" href="avatars/TRILN.png">
+    <link rel="apple-touch-icon" href="avatars/TRILN.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Triathlon Lục Nam">
+    <link rel="manifest" href="manifest.json">
+
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chống nháy màu: áp chế độ sáng/tối + màu nhấn trước khi vẽ trang -->
+    <script>try{var l=localStorage,m=l.getItem('tln_mode'),n=+l.getItem('app_theme')||1,
+    A=['','#c6f432','#94a3b8','#34d399','#818cf8','#a78bfa','#fb7185','#fbbf24','#22d3ee','#38bdf8','#2dd4bf','#e879f9','#a3e635','#fb923c','#f87171','#facc15','#c084fc','#f4f4f5','#7dd3fc','#bd93f9','#d6a77a'],
+    r=document.documentElement;if(m==='light'||m==='dark')r.setAttribute('data-mode',m);
+    r.style.setProperty('--accent',A[n]||A[1]);}catch(e){}</script>
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/member.css">
+</head>
+<body>
+<main class="screen">
+
+    <header class="topbar">
+        <div>
+            <div class="eyebrow" id="userEyebrow">Xin chào</div>
+            <h1>Cá nhân</h1>
+        </div>
+        <button class="icon-btn" type="button" aria-label="Giao diện" data-open-settings><i class="fa-solid fa-sliders"></i></button>
+    </header>
+
+    <!-- Tổng quan -->
+    <section class="bento" aria-label="Tổng quan">
+        <article class="tile accent s4">
+            <div class="cap">ĐIỂM IM</div>
+            <div class="num big" id="userTotalScore">--<span class="unit">đ</span></div>
+            <div class="pills">
+                <span class="pill glass" id="userGlobalRank">Hạng #--</span>
+                <span class="pill glass" id="userCups">0 🏆</span>
+            </div>
+        </article>
+
+        <article class="tile s2 ring-tile">
+            <div class="ring" id="cupRing" style="--p:0"><b class="num" id="cupPct">0%</b></div>
+            <div class="cap">Cúp kế tiếp</div>
+        </article>
+
+        <article class="tile s2 sport k-swim"><div class="cap"><span class="dot"></span>Bơi</div><div class="num mid"><span id="userTotalSwim">0</span><span class="unit">km</span></div></article>
+        <article class="tile s2 sport k-bike"><div class="cap"><span class="dot"></span>Đạp</div><div class="num mid"><span id="userTotalBike">0</span><span class="unit">km</span></div></article>
+        <article class="tile s2 sport k-run"><div class="cap"><span class="dot"></span>Chạy</div><div class="num mid"><span id="userTotalRun">0</span><span class="unit">km</span></div></article>
+    </section>
+
+    <div class="cta"><button class="btn" type="button" id="openLogBtn"><i class="fa-solid fa-plus"></i> Ghi buổi tập</button></div>
+
+    <!-- Nhật ký -->
+    <div class="h2"><h2>Nhật ký</h2></div>
+    <div class="seg" id="logSeg">
+        <button type="button" class="active" data-tab="personal">Cá nhân</button>
+        <button type="button" data-tab="team">Team</button>
+    </div>
+    <div class="list log-list" id="historyLogList" data-pane="personal"><div class="empty">Đang tải nhật ký...</div></div>
+    <div class="list log-list" id="activityList" data-pane="team" hidden></div>
+
+    <!-- Gợi ý luyện tập -->
+    <div class="h2"><h2>Gợi ý luyện tập</h2></div>
+    <section class="tile coach">
+        <div class="coach-pair">
+            <div class="coach-block">
+                <div class="cap"><i class="fa-solid fa-chart-line"></i> ĐỘ LỆCH CẤU TRÚC MÔN</div>
+                <div class="coach-dev"><b class="num mid" id="userDeviation">--</b></div>
+                <div class="sub" id="deviationStatus">Đang phân tích chỉ số tập luyện...</div>
+            </div>
+            <div class="coach-block effort">
+                <div class="cap"><i class="fa-solid fa-fire"></i><br> ĐIỂM NỖ LỰC</div>
+                <div class="coach-dev"><b class="num mid" id="userEffort">--</b></div>
+                
+            </div>
+        </div>
+        <div class="coach-block">
+            <div class="cap"><i class="fa-solid fa-wand-magic-sparkles"></i> ĐỀ XUẤT ĐỂ CÂN BẰNG</div>
+            <div class="coach-tip" id="trainingSuggestion">Đang cập nhật đề xuất...</div>
+        </div>
+        <details class="rules">
+            <summary>Hệ số quy đổi điểm IM</summary>
+            <ul>
+                <li>🏊 <b>Bơi:</b> 1 km = 8 điểm</li>
+                <li>🚴 <b>Đạp:</b> 1 km = 0,6 điểm</li>
+                <li>🏃 <b>Chạy:</b> 1 km = 1,4 điểm</li>
+                <li>🏆 = 1,9 km 🏊 + 90 km 🚴 + 21,1 km 🏃</li>
+                <li>🏆 = 100 điểm IM (tối đa 🏆🏆)</li>
+                <li><b>T/l tối ưu:</b> Bơi 30% · Đạp 45% · Chạy 25% (điểm IM)</li>
+                <li><b>Độ lệch</b> = TBC lệch 3 môn 🏊🚴🏃</li>
+            </ul>
+        </details>
+    </section>
+
+    <button class="btn danger logout-btn" type="button" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</button>
+</main>
+
+<nav class="tabbar" data-active="member"></nav>
+
+<!-- Mẫu bottom sheet ghi buổi tập (js/member.js nhân bản vào sheet) -->
+<template id="logSheetTpl">
+    <form id="logForm" novalidate>
+        <div data-step="1">
+            <h2 class="sheet-title">Ghi buổi tập</h2>
+            <div class="field-row">
+                <div class="field"><label for="swimInput">🏊 Bơi (m)</label><input id="swimInput" type="text" inputmode="numeric" placeholder="1500" autocomplete="off"></div>
+                <div class="field"><label for="bikeInput">🚴 Đạp (km)</label><input id="bikeInput" type="text" inputmode="decimal" placeholder="40,5" autocomplete="off"></div>
+                <div class="field"><label for="runInput">🏃 Chạy (km)</label><input id="runInput" type="text" inputmode="decimal" placeholder="10,5" autocomplete="off"></div>
+            </div>
+            <p class="hint">Quy đổi: Bơi 100m = 0,8đ · Đạp 1km = 0,6đ · Chạy 1km = 1,4đ</p>
+            <div class="live-pts"><span class="cap">ĐIỂM DỰ KIẾN</span><b class="num mid" id="livePts">0.0đ</b></div>
+            <div class="live-pts im"><div><span class="cap">ĐIỂM IM DỰ KIẾN</span><div class="live-note" id="liveImDelta"></div></div><b class="num mid" id="liveIm">--</b></div>
+            <p class="hint tight">Điểm IM = tổng điểm sau buổi này × (1 − độ lệch)</p>
+            <button class="btn" type="submit">Tiếp tục</button>
+        </div>
+        <div data-step="2" hidden>
+            <h2 class="sheet-title">Chi tiết buổi tập</h2>
+            <div class="cap" style="margin-bottom:8px">MỨC ĐỘ</div>
+            <div class="chips" id="levelChips">
+                <button type="button" class="chip" data-v="Rất dễ">Rất dễ</button>
+                <button type="button" class="chip active" data-v="Bình thường">Bình thường</button>
+                <button type="button" class="chip" data-v="Mệt">Mệt</button>
+                <button type="button" class="chip" data-v="Kiệt sức">Kiệt sức</button>
+            </div>
+            <div class="stack">
+                <div class="field"><label for="inputGoal">Mục tiêu</label><input id="inputGoal" type="text" placeholder="VD: Giữ pace, tăng tốc..."></div>
+                <div class="field"><label for="inputInjury">Chấn thương</label><input id="inputInjury" type="text" value="Không" placeholder="VD: Không / Đau gối nhẹ..."></div>
+                <div class="field"><label for="inputNote">Ghi chú</label><textarea id="inputNote" placeholder="Cảm giác buổi tập, thời tiết..."></textarea></div>
+            </div>
+            <div class="two-btn">
+                <button class="btn ghost" type="button" id="btnBack">Quay lại</button>
+                <button class="btn" type="button" id="btnSend">Hoàn tất</button>
+            </div>
+        </div>
+    </form>
+</template>
+
+<script src="js/api.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/member.js" defer></script>
+</body>
+</html>

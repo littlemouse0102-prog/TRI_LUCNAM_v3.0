@@ -1,0 +1,235 @@
+/* ==========================================================================
+   TRIATHLON LỤC NAM — GIAO DIỆN MỚI (v2) · css/app.css
+   Hệ thiết kế dựng từ đầu, thay global.css / glass-transparent.css / theme/*.css.
+   Dành cho iPhone: font hệ thống SF (không tải font ngoài), chừa tai thỏ & thanh Home,
+   ô nhập 16px, vùng chạm ≥44px. Sáng/Tối tự theo máy; 20 "theme" cũ thành 20 màu nhấn.
+   ========================================================================== */
+
+/* ---------- 1. Biến thiết kế ---------- */
+:root {
+  /* màu nhấn (đổi bằng html[style="--accent:#..."] hoặc data-accent từ JS) */
+  --accent: #c6f432;
+  --on-accent: #10130a;
+  --accent-ink: var(--accent);   /* màu nhấn dùng làm CHỮ (sáng: tự đậm lại để dễ đọc) */
+
+  /* 3 môn */
+  --swim: #38bdf8;
+  --bike: #a3e635;
+  --run:  #fb923c;
+  --gold: #fbbf24;
+  --bad:  #ff5a5f;
+
+  /* chế độ tối (mặc định) */
+  --bg:        #0a0b0d;
+  --surface:   #14161a;
+  --surface-2: #1d2026;
+  --line:      rgba(255, 255, 255, .08);
+  --text:      #f4f5f7;
+  --muted:     #8b919d;
+  --shadow:    0 1px 0 rgba(255,255,255,.04) inset, 0 12px 32px rgba(0,0,0,.35);
+
+  /* hình khối & nhịp */
+  --r-lg: 28px;
+  --r-md: 20px;
+  --r-sm: 14px;
+  --gap: 12px;
+  --pad: 16px;
+  --tabbar-h: 64px;
+
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --font-num: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  --ease: cubic-bezier(.32, .72, 0, 1);
+
+  color-scheme: dark;
+}
+
+/* chế độ sáng: theo máy, hoặc ép bằng html[data-mode="light"] */
+@media (prefers-color-scheme: light) {
+  :root:not([data-mode="dark"]) {
+    --bg: #f3f2ee; --surface: #ffffff; --surface-2: #ebeae5;
+    --line: rgba(16,17,20,.09); --text: #101114; --muted: #6b717d;
+    --shadow: 0 1px 2px rgba(16,17,20,.05), 0 10px 28px rgba(16,17,20,.07);
+    --swim: #0284c7; --bike: #4d7c0f; --run: #ea580c; --gold: #b45309;
+    --accent-ink: color-mix(in srgb, var(--accent) 48%, #000);
+    color-scheme: light;
+  }
+}
+:root[data-mode="light"] {
+  --bg: #f3f2ee; --surface: #ffffff; --surface-2: #ebeae5;
+  --line: rgba(16,17,20,.09); --text: #101114; --muted: #6b717d;
+  --shadow: 0 1px 2px rgba(16,17,20,.05), 0 10px 28px rgba(16,17,20,.07);
+  --swim: #0284c7; --bike: #4d7c0f; --run: #ea580c; --gold: #b45309;
+  --accent-ink: color-mix(in srgb, var(--accent) 48%, #000);
+  color-scheme: light;
+}
+
+/* ---------- 2. Nền tảng ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+body {
+  font: 400 16px/1.4 var(--font); color: var(--text); background: var(--bg);
+  min-height: 100vh; min-height: 100dvh; overflow-x: hidden; overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased; letter-spacing: -.01em;
+}
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+[hidden] { display: none !important; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: -.03em; font-weight: 700; }
+
+/* ---------- 3. Khung màn hình (không bao giờ rộng hơn điện thoại) ---------- */
+.screen {
+  width: 100%; max-width: 430px; margin: 0 auto; min-height: 100vh; min-height: 100dvh;
+  padding: calc(8px + env(safe-area-inset-top)) var(--pad)
+           calc(var(--tabbar-h) + 36px + env(safe-area-inset-bottom));
+}
+
+/* Tiêu đề lớn kiểu iOS */
+.topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 14px 2px 18px; }
+.topbar .eyebrow { font-size: 13px; font-weight: 600; color: var(--muted); }
+.topbar h1 { font-size: 34px; line-height: 1.05; font-weight: 800; letter-spacing: -.035em; }
+.icon-btn {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface); border: 1px solid var(--line); color: var(--text); font-size: 16px;
+}
+.icon-btn:active { transform: scale(.94); }
+
+/* ---------- 4. Bento: lưới ô ---------- */
+.bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--gap); }
+.tile {
+  grid-column: span 6; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-lg); padding: 18px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+}
+.tile.s2 { grid-column: span 2; padding: 14px 12px; border-radius: var(--r-md); }
+.tile.s3 { grid-column: span 3; }
+.tile.s4 { grid-column: span 4; }
+.tile.accent { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.tile.accent .cap { color: color-mix(in srgb, var(--on-accent) 65%, transparent); }
+.cap { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+.big { font-size: 56px; line-height: 1; }
+.mid { font-size: 28px; line-height: 1.05; }
+.unit { font-size: .45em; font-weight: 600; opacity: .7; margin-left: 2px; }
+
+/* Vòng tiến độ (conic-gradient, đặt --p: 0–100) */
+.ring {
+  --p: 0; --c: var(--accent); width: min(96px, 100%); aspect-ratio: 1; border-radius: 50%; flex-shrink: 0;
+  background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--surface-2) 0);
+  display: grid; place-items: center; position: relative;
+}
+.ring::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--surface); }
+.ring > * { position: relative; }
+.tile.accent .ring { --c: var(--on-accent); background: conic-gradient(var(--c) calc(var(--p) * 1%), rgba(0,0,0,.14) 0); }
+.tile.accent .ring::before { background: var(--accent); }
+
+/* Ô theo môn */
+.sport { display: flex; flex-direction: column; gap: 10px; }
+.sport .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--k); box-shadow: 0 0 12px var(--k); }
+.sport .cap { display: flex; align-items: center; gap: 6px; }
+.sport .mid { color: var(--text); }
+.k-swim { --k: var(--swim); } .k-bike { --k: var(--bike); } .k-run { --k: var(--run); }
+
+/* ---------- 5. Thành phần ---------- */
+.h2 { display: flex; align-items: baseline; justify-content: space-between; margin: 26px 2px 10px; }
+.h2 h2 { font-size: 20px; font-weight: 800; letter-spacing: -.025em; }
+.h2 a, .h2 button { font-size: 14px; font-weight: 600; color: var(--accent-ink); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+  min-height: 52px; padding: 0 22px; border-radius: 999px; font-weight: 700; font-size: 17px;
+  background: var(--accent); color: var(--on-accent); transition: transform .18s var(--ease), opacity .2s;
+}
+.btn:active { transform: scale(.97); }
+.btn:disabled, .btn.busy { opacity: .55; pointer-events: none; }
+.btn.ghost { background: var(--surface-2); color: var(--text); }
+.btn.danger { background: transparent; color: var(--bad); border: 1px solid var(--line); }
+.btn.sm { width: auto; min-height: 40px; font-size: 15px; padding: 0 16px; }
+
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 4px; }
+.seg button { min-height: 40px; border-radius: 999px; font-weight: 600; font-size: 15px; color: var(--muted); }
+.seg button.active { background: var(--text); color: var(--bg); }
+
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex-shrink: 0; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 600; font-size: 14px; color: var(--muted); }
+.chip.active { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+
+.pill { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--surface-2); }
+.pill.accent { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent-ink); }
+
+/* Danh sách hàng */
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow); }
+.row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; min-height: 60px; }
+.row + .row { border-top: 1px solid var(--line); }
+.row .grow { flex: 1; min-width: 0; }
+.row .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .sub { font-size: 13px; color: var(--muted); }
+.row.me { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--surface-2); flex-shrink: 0; }
+.rank-no { width: 28px; text-align: center; font-weight: 800; color: var(--muted); }
+.rank-no.gold { color: var(--gold); }
+
+.empty { text-align: center; color: var(--muted); padding: 28px 16px; font-size: 15px; }
+.skeleton { background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%); background-size: 200% 100%; animation: sk 1.2s linear infinite; border-radius: 10px; color: transparent !important; }
+@keyframes sk { to { background-position: -200% 0; } }
+
+/* Ô nhập */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.input, .field input, .field select, .field textarea {
+  width: 100%; min-height: 52px; padding: 12px 14px; font-size: 16px; /* 16px: iOS không tự phóng to */
+  background: var(--surface-2); border: 1px solid transparent; border-radius: var(--r-sm); outline: none;
+}
+.field textarea { min-height: 88px; resize: none; }
+.input:focus, .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+.field-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+/* ---------- 6. Thanh tab nổi (kiểu iOS mới) ---------- */
+.tabbar {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 50;
+  bottom: calc(10px + env(safe-area-inset-bottom)); width: min(398px, calc(100% - 24px)); height: var(--tabbar-h);
+  display: flex; align-items: center; justify-content: space-around; padding: 6px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 16px 40px rgba(0,0,0,.35);
+}
+.tabbar a {
+  flex: 1; height: 100%; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; font-size: 10.5px; font-weight: 700; color: var(--muted); transition: background .25s var(--ease), color .25s;
+}
+.tabbar a i { font-size: 18px; }
+.tabbar a.active { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- 7. Bottom sheet (thay popup) ---------- */
+.sheet-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.sheet {
+  position: fixed; left: 50%; bottom: 0; z-index: 100; width: 100%; max-width: 430px;
+  transform: translate(-50%, 105%); transition: transform .35s var(--ease);
+  background: var(--surface); border-radius: var(--r-lg) var(--r-lg) 0 0; border: 1px solid var(--line); border-bottom: 0;
+  padding: 10px var(--pad) calc(20px + env(safe-area-inset-bottom)); max-height: 90dvh; overflow-y: auto;
+}
+.sheet::before { content: ""; display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 16px; }
+.sheet.open { transform: translate(-50%, 0); }
+.sheet.open + .sheet-backdrop, .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---------- 8. Bổ sung cho ui.js: toast, cài đặt, ô chọn màu ---------- */
+.sheet-title { font-size: 22px; font-weight: 800; letter-spacing: -.03em; margin-bottom: 16px; }
+.swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.swatch {
+  aspect-ratio: 1; border-radius: 50%; background: var(--s); position: relative;
+  box-shadow: 0 0 0 1px var(--line) inset; min-height: 44px;
+}
+.swatch.active::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--text); }
+.toast {
+  position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top)); z-index: 200; max-width: min(398px, calc(100% - 24px));
+  transform: translate(-50%, -140%); transition: transform .35s var(--ease);
+  background: var(--text); color: var(--bg); font-weight: 600; font-size: 15px; padding: 12px 18px; border-radius: 999px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.3);
+}
+.toast.show { transform: translate(-50%, 0); }
+.toast.err { background: var(--bad); color: #fff; }
+
+.more { margin-top: 10px; min-height: 44px; font-size: 15px; }
+.list .more { margin: 0; border-radius: 0; width: 100%; border-top: 1px solid var(--line); }

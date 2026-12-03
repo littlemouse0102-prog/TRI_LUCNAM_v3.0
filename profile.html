@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi" data-ui="v2">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Hồ sơ · Triathlon Lục Nam</title>
+    <link rel="icon" type="image/png" href="avatars/TRILN.png">
+    <link rel="apple-touch-icon" href="avatars/TRILN.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Triathlon Lục Nam">
+    <link rel="manifest" href="manifest.json">
+
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chống nháy màu: áp chế độ sáng/tối + màu nhấn trước khi vẽ trang -->
+    <script>try{var l=localStorage,m=l.getItem('tln_mode'),n=+l.getItem('app_theme')||1,
+    A=['','#c6f432','#94a3b8','#34d399','#818cf8','#a78bfa','#fb7185','#fbbf24','#22d3ee','#38bdf8','#2dd4bf','#e879f9','#a3e635','#fb923c','#f87171','#facc15','#c084fc','#f4f4f5','#7dd3fc','#bd93f9','#d6a77a'],
+    r=document.documentElement;if(m==='light'||m==='dark')r.setAttribute('data-mode',m);
+    r.style.setProperty('--accent',A[n]||A[1]);}catch(e){}</script>
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/profile.css">
+</head>
+<body>
+<main class="screen">
+
+    <header class="topbar">
+        <div>
+            <div class="eyebrow">Vận động viên</div>
+            <h1>Hồ sơ</h1>
+        </div>
+        <button class="icon-btn" type="button" aria-label="Giao diện" data-open-settings><i class="fa-solid fa-sliders"></i></button>
+    </header>
+
+    <!-- Chọn thành viên -->
+    <div class="member-pick">
+        <i class="fa-solid fa-user-group"></i>
+        <select id="member-select" aria-label="Chọn thành viên"></select>
+        <i class="fa-solid fa-chevron-down caret"></i>
+    </div>
+
+    <!-- Thẻ vận động viên -->
+    <section class="tile hero">
+        <img id="user-avatar" class="avatar xl" alt="" src="">
+        <div class="hero-txt">
+            <h2 id="user-name">--</h2>
+            <div class="sub"><i class="fa-solid fa-location-dot"></i> <span id="user-location">Lục Nam</span></div>
+        </div>
+    </section>
+
+    <!-- Tab -->
+    <div class="seg main-seg" id="mainSeg">
+        <button type="button" class="active" data-tab="progress">Tiến độ</button>
+        <button type="button" data-tab="activities">Hoạt động</button>
+    </div>
+
+    <!-- Tab: Tiến độ -->
+    <div id="tab-progress">
+        <div class="chips sport-chips" id="sportChips">
+            <button type="button" class="chip active" data-sport="all">Tất cả</button>
+            <button type="button" class="chip" data-sport="swim">🏊 Bơi</button>
+            <button type="button" class="chip" data-sport="bike">🚴 Đạp</button>
+            <button type="button" class="chip" data-sport="run">🏃 Chạy</button>
+        </div>
+        <section class="bento stats">
+            <article class="tile accent s3"><div class="cap">QUÃNG ĐƯỜNG</div><div class="num mid" id="val-distance">0 km</div></article>
+            <article class="tile s3"><div class="cap">ĐIỂM IM</div><div class="num mid" id="val-time">0</div></article>
+        </section>
+
+        <div class="h2"><h2>Tỷ lệ ba môn</h2><span class="muted-link" id="chart-title">Tổng</span></div>
+        <section class="tile mix">
+            <div class="ring pie-chart" style="--p:0"></div>
+            <ul class="pie-legend">
+                <li class="legend-item k-swim"><span class="dot"></span>Bơi <strong>0%</strong></li>
+                <li class="legend-item k-bike"><span class="dot"></span>Đạp <strong>0%</strong></li>
+                <li class="legend-item k-run"><span class="dot"></span>Chạy <strong>0%</strong></li>
+            </ul>
+        </section>
+
+        <div class="h2"><h2>Thành tích các tháng</h2></div>
+        <div class="ach-grid" id="user-achievement-container"><div class="empty">Đang tải...</div></div>
+    </div>
+
+    <!-- Tab: Hoạt động -->
+    <div id="tab-activities" hidden>
+        <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="activity-search-input" type="search" placeholder="Tìm theo ghi chú..." autocomplete="off"></div>
+        <div class="list" id="activities-list-container"></div>
+    </div>
+</main>
+
+<nav class="tabbar" data-active="profile"></nav>
+
+<script src="js/api.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/profile.js" defer></script>
+</body>
+</html>

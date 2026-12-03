@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi" data-ui="v2">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Xếp hạng · Triathlon Lục Nam</title>
+    <link rel="icon" type="image/png" href="avatars/TRILN.png">
+    <link rel="apple-touch-icon" href="avatars/TRILN.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Triathlon Lục Nam">
+    <link rel="manifest" href="manifest.json">
+
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chống nháy màu: áp chế độ sáng/tối + màu nhấn trước khi vẽ trang -->
+    <script>try{var l=localStorage,m=l.getItem('tln_mode'),n=+l.getItem('app_theme')||1,
+    A=['','#c6f432','#94a3b8','#34d399','#818cf8','#a78bfa','#fb7185','#fbbf24','#22d3ee','#38bdf8','#2dd4bf','#e879f9','#a3e635','#fb923c','#f87171','#facc15','#c084fc','#f4f4f5','#7dd3fc','#bd93f9','#d6a77a'],
+    r=document.documentElement;if(m==='light'||m==='dark')r.setAttribute('data-mode',m);
+    r.style.setProperty('--accent',A[n]||A[1]);}catch(e){}</script>
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/ranking.css">
+</head>
+<body>
+<main class="screen">
+
+    <header class="topbar">
+        <div>
+            <div class="eyebrow">Câu lạc bộ</div>
+            <h1>Xếp hạng</h1>
+        </div>
+        <button class="icon-btn" type="button" aria-label="Giao diện" data-open-settings><i class="fa-solid fa-sliders"></i></button>
+    </header>
+
+    <!-- Tổng CLB -->
+    <section class="bento" aria-label="Tổng của CLB">
+        <article class="tile accent s3"><div class="cap">CÚP CỦA CLB</div><div class="num big" id="clubCups">0</div></article>
+        <div class="s3 club-stack">
+            <article class="tile k-swim club-mini"><span class="dot"></span><span class="cap">Bơi</span><b class="num" id="clubSwim">0 km</b></article>
+            <article class="tile k-bike club-mini"><span class="dot"></span><span class="cap">Đạp</span><b class="num" id="clubBike">0 km</b></article>
+            <article class="tile k-run club-mini"><span class="dot"></span><span class="cap">Chạy</span><b class="num" id="clubRun">0 km</b></article>
+        </div>
+    </section>
+
+    <!-- Bộ lọc -->
+    <div class="chips rank-tabs tabs-scroll" id="rankTabs" role="tablist">
+        <button type="button" class="chip tab-btn active" data-type="all">Tổng</button>
+        <button type="button" class="chip tab-btn" data-type="swim">🏊 Bơi</button>
+        <button type="button" class="chip tab-btn" data-type="bike">🚴 Đạp</button>
+        <button type="button" class="chip tab-btn" data-type="run">🏃 Chạy</button>
+        <button type="button" class="chip tab-btn" data-type="deviation">⚖️ IM</button>
+    </div>
+
+    <!-- Podium -->
+    <section class="podium" id="podiumContainer" aria-label="Top 3"></section>
+
+    <!-- Bảng -->
+    <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="searchBar" type="search" placeholder="Tìm thành viên..." autocomplete="off"></div>
+    <div class="list" id="leaderboardRows"><div class="empty">Đang tải bảng xếp hạng...</div></div>
+
+    <!-- Nhật ký thành tích -->
+    <div class="h2"><h2>Nhật ký thành tích</h2></div>
+    <div class="list" id="activityLogsRows"><div class="empty">Đang tải...</div></div>
+</main>
+
+<nav class="tabbar" data-active="ranking"></nav>
+
+<script src="js/api.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/ranking.js" defer></script>
+</body>
+</html>

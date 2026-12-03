@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi" data-ui="v2">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Tủ cúp · Triathlon Lục Nam</title>
+    <link rel="icon" type="image/png" href="avatars/TRILN.png">
+    <link rel="apple-touch-icon" href="avatars/TRILN.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Triathlon Lục Nam">
+    <link rel="manifest" href="manifest.json">
+
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chống nháy màu: áp chế độ sáng/tối + màu nhấn trước khi vẽ trang -->
+    <script>try{var l=localStorage,m=l.getItem('tln_mode'),n=+l.getItem('app_theme')||1,
+    A=['','#c6f432','#94a3b8','#34d399','#818cf8','#a78bfa','#fb7185','#fbbf24','#22d3ee','#38bdf8','#2dd4bf','#e879f9','#a3e635','#fb923c','#f87171','#facc15','#c084fc','#f4f4f5','#7dd3fc','#bd93f9','#d6a77a'],
+    r=document.documentElement;if(m==='light'||m==='dark')r.setAttribute('data-mode',m);
+    r.style.setProperty('--accent',A[n]||A[1]);}catch(e){}</script>
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/wall.css">
+</head>
+<body class="wall">
+<main class="cabinet-wrap">
+    <div class="achievement-cabinet">
+        <div class="wall-bar">
+            <div class="wall-title"><span class="eyebrow">Bộ sưu tập</span><b>Tủ cúp</b></div>
+        </div>
+    </div>
+</main>
+
+<nav class="tabbar" data-active="wall"></nav>
+
+<script src="js/api.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/wall.js" defer></script>
+</body>
+</html>
