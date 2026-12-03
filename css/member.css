@@ -42,7 +42,7 @@
 .hint.tight { margin: -2px 0 14px; font-size: 12px; }
 
 /* Nhật ký cuộn trong khung */
-.log-list { max-height: 360px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 50%, transparent) transparent; }
+.log-list { max-height: 360px; overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 50%, transparent) transparent; }
 .log-list::-webkit-scrollbar { width: 6px; }
 .log-list::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted) 50%, transparent); border-radius: 3px; }
 .log-list[hidden] { display: none; }
