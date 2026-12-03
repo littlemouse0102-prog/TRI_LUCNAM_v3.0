@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ---------- Khung nút chung ----------
-    const CHROME = `<div class="wall-bar"><div class="wall-title"><span class="eyebrow">Bộ sưu tập</span><b>Tủ cúp</b></div></div>`;
+    const CHROME = "";
     const showMessage = (text, color) => {
         cabinet.innerHTML = `${CHROME}<p class="wall-msg">${text}</p>`;
     };
