@@ -204,13 +204,15 @@
         const ach = achievements.find((i) => lower(i.id) === lower(u.id) || lower(i.name) === lower(u.name));
         if (!ach) { c.innerHTML = note("Thành viên này chưa có dữ liệu thành tích các tháng."); return; }
 
-        const html = MONTHS
+        // Từ tháng gần nhất đến xa nhất
+        const html = [...MONTHS].reverse()
             .filter(([k]) => {
                 const v = ach[k];
                 return v !== undefined && v !== null && v !== "" && String(v).trim() !== "--" && String(v).trim() !== "0";
             })
-            .map(([k, label]) =>
-                `<div class="ach-item"><div class="m">${esc(label)}</div><div class="v num">${esc(ach[k])}</div></div>`)
+            .map(([k, label], i) =>
+                `<div class="ach-row${i === 0 ? " latest" : ""}"><span class="m">${esc(label)}${i === 0 ? '<em>Mới nhất</em>' : ""}</span>` +
+                `<b class="v num">${esc(ach[k])}</b></div>`)
             .join("");
 
         c.innerHTML = html || note("Chưa có dữ liệu thành tích các tháng.");
