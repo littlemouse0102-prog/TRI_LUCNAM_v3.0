@@ -65,7 +65,7 @@
 
 /* ---------- 2. Nền tảng ---------- */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); overflow-y: scroll; scrollbar-gutter: stable; } /* luôn chừa thanh cuộn để các trang không lệch nhau khi chuyển */
 body {
   font: 400 16px/1.4 var(--font); color: var(--text); background: var(--bg);
   min-height: 100vh; min-height: 100dvh; overflow-x: hidden; overscroll-behavior-y: none;
@@ -187,7 +187,7 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
 /* ---------- 6. Thanh tab nổi (kiểu iOS mới) ---------- */
 .tabbar {
   position: fixed; left: 50%; transform: translateX(-50%); z-index: 50;
-  bottom: calc(10px + env(safe-area-inset-bottom)); width: min(398px, calc(100% - 24px)); height: var(--tabbar-h);
+  bottom: calc(10px + env(safe-area-inset-bottom)); width: min(398px, calc(100% - 2 * var(--pad))); height: var(--tabbar-h);
   display: flex; align-items: center; justify-content: space-around; padding: 6px;
   background: color-mix(in srgb, var(--surface) 82%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
