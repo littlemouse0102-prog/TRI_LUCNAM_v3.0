@@ -93,7 +93,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         cabinet.innerHTML = CHROME;
         medals.forEach(addSlot);
-        if (medals.length) cabinet.insertAdjacentHTML("beforeend", `<div class="wall-hint">Chạm: hiện màu · Chạm đúp: phóng to</div>`);
+        if (medals.length) cabinet.insertAdjacentHTML("beforeend", `<div></div>`);
         else cabinet.insertAdjacentHTML("beforeend", `<p class="wall-msg">Chưa có huy chương nào. Hoàn thành cúp đầu tiên nhé!</p>`);
     }
 
