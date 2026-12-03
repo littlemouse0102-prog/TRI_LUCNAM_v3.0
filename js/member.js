@@ -70,7 +70,7 @@
         setText("userDeviation", me?.deviation || "--");
         setText("userEffort", me ? `${calcPoints(parseNum(swim), parseNum(bike), parseNum(run)).toFixed(0)}đ` : "--");
         setText("deviationStatus", me
-            ? (me.deviation ? `Điểm IM chênh lệch so với điểm lỗ lực: ${me.deviation}` : "Đang cập nhật chỉ số độ lệch...")
+            ? (me.deviation ? `Điểm IM chênh lệch so với điểm nỗ lực: ${me.deviation}` : "Đang cập nhật chỉ số độ lệch...")
             : "Chưa có dữ liệu phân tích.");
         setText("trainingSuggestion", me
             ? (me.missing || "Chưa có đề xuất tập luyện mới.")
