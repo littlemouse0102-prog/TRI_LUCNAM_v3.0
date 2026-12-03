@@ -63,7 +63,7 @@
         { href: "profile.html", key: "profile", icon: "fa-id-badge", label: "Hồ sơ" },
         { href: "member.html", key: "member", icon: "fa-user", label: "Cá nhân" },
         { href: "ranking.html", key: "ranking", icon: "fa-trophy", label: "Xếp hạng" },
-        { href: "wall.html", key: "wall", icon: "fa-medal", label: "Tủ cúp" },        
+        { href: "wall.html", key: "wall", icon: "fa-medal", label: "Tủ cúp" },
         { href: "admin.html", key: "admin", icon: "fa-shield-halved", label: "Admin", adminOnly: true }
     ];
 
@@ -147,10 +147,10 @@
              <div style="margin-top:22px"><button type="button" class="btn danger" data-role="logout">Đăng xuất</button></div>`);
 
         sh.onclick = (e) => {
-            const m = e.target.closest("[data-mode]");
+            const m = e.target.closest("button[data-mode]"); // không dùng [data-mode] trần: <html> cũng mang thuộc tính này khi ép sáng/tối
             if (m) {
                 setMode(m.dataset.mode);
-                sh.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b === m));
+                sh.querySelectorAll("button[data-mode]").forEach((b) => b.classList.toggle("active", b === m));
                 return;
             }
             const a = e.target.closest("[data-accent]");
