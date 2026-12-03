@@ -64,9 +64,12 @@
             <button type="button" class="chip" data-sport="bike">🚴 Đạp</button>
             <button type="button" class="chip" data-sport="run">🏃 Chạy</button>
         </div>
+        <section class="tile progress" id="progressMount" aria-label="Tiến trình"></section>
+
+        <div class="h2"><h2>Tổng cộng</h2></div>
         <section class="bento stats">
-            <article class="tile accent s3"><div class="cap">QUÃNG ĐƯỜNG</div><div class="num mid" id="val-distance">0 km</div></article>
-            <article class="tile s3"><div class="cap">ĐIỂM IM</div><div class="num mid" id="val-time">0</div></article>
+            <article class="tile accent s3"><div class="cap">TỔNG QUÃNG ĐƯỜNG</div><div class="num mid" id="val-distance">0 km</div></article>
+            <article class="tile s3"><div class="cap">TỔNG ĐIỂM IM</div><div class="num mid" id="val-time">0</div></article>
         </section>
 
         <div class="h2"><h2>Tỷ lệ ba môn</h2><span class="muted-link" id="chart-title">Tổng</span></div>
@@ -94,6 +97,7 @@
 
 <script src="js/api.js" defer></script>
 <script src="js/ui.js" defer></script>
+<script src="js/progress.js" defer></script>
 <script src="js/profile.js" defer></script>
 </body>
 </html>
