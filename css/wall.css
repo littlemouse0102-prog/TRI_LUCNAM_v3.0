@@ -1,6 +1,6 @@
 /* css/wall.css (v2) — Tủ cúp: lưới cúp theo màu giao diện (không dùng ảnh nền) */
 .cabinet-wrap { max-width: 430px; margin: 0 auto; }
-.achievement-cabinet { position: relative; min-height: 100dvh; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-content: start; padding: calc(14px + env(safe-area-inset-top)) 16px calc(var(--tabbar-h) + 48px + env(safe-area-inset-bottom)); }
+.achievement-cabinet { position: relative; min-height: 100dvh; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-content: start; padding: calc(14px + env(safe-area-inset-top)) 16px calc(var(--tabbar-h) + 48px + env(safe-area-inset-bottom)); }
 .wall-bar { grid-column: 1 / -1; padding: 0 2px 8px; }
 .wall-title { display: grid; }
 .wall-title .eyebrow { color: var(--muted); font-size: 13px; font-weight: 600; }
@@ -9,8 +9,8 @@
 .wall-msg { grid-column: 1 / -1; text-align: center; color: var(--muted); margin-top: 60px; font-weight: 600; padding: 0 24px; }
 
 /* Ô cúp */
-.cup-slot { position: relative; aspect-ratio: 1; display: flex; justify-content: center; align-items: center; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); cursor: pointer; z-index: 2; }
-.avatar-img { width: 100%; height: 100%; object-fit: contain; filter: grayscale(75%) brightness(.9); opacity: .85; transition: transform .35s cubic-bezier(.32,.72,0,1), filter .35s, opacity .35s; }
+.cup-slot { position: relative; aspect-ratio: 1 / 1; min-width: 0; overflow: visible; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); cursor: pointer; z-index: 2; }
+.avatar-img { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); max-width: none; object-fit: contain; object-position: center; filter: grayscale(75%) brightness(.9); opacity: .85; transition: transform .35s cubic-bezier(.32,.72,0,1), filter .35s, opacity .35s; }
 .cup-slot:hover, .cup-slot.is-revealed { z-index: 20; border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
 .cup-slot:hover .avatar-img, .cup-slot.is-revealed .avatar-img { transform: scale(1.1); opacity: 1; filter: grayscale(0) brightness(1.05) drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 55%, transparent)); }
 .avatar-shine { position: absolute; inset: 12px; pointer-events: none; opacity: 0; overflow: hidden; -webkit-mask-image: var(--png-mask); mask-image: var(--png-mask); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; transition: opacity .25s; }
@@ -21,8 +21,8 @@
 @keyframes gloss { 0% { transform: translate3d(-45%,-12%,0); } 70%, 100% { transform: translate3d(45%,12%,0); } }
 
 /* Phóng to */
-.is-full-screen { position: fixed !important; top: 50% !important; left: 50% !important; transform: translate(-50%,-50%) !important; width: 88% !important; max-width: 350px !important; height: auto !important; aspect-ratio: auto; z-index: 99999 !important; padding: 18px; background: transparent !important; border-color: transparent !important; cursor: zoom-out; }
-.is-full-screen .avatar-img { width: 100% !important; height: auto !important; max-height: 68vh !important; opacity: 1; filter: grayscale(0) brightness(1.06) drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 60%, transparent)); }
+.is-full-screen { display: flex; justify-content: center; align-items: center; position: fixed !important; top: 50% !important; left: 50% !important; transform: translate(-50%,-50%) !important; width: 88% !important; max-width: 350px !important; height: auto !important; aspect-ratio: auto; z-index: 99999 !important; padding: 18px; background: transparent !important; border-color: transparent !important; cursor: zoom-out; }
+.is-full-screen .avatar-img { position: static; width: 100% !important; height: auto !important; max-height: 68vh !important; object-fit: contain; opacity: 1; filter: grayscale(0) brightness(1.06) drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 60%, transparent)); }
 body.wall:has(.is-full-screen)::before { content: ""; position: fixed; inset: 0; z-index: 99998; background: rgba(0,0,0,.7); }
 
 .loading-spinner { position: absolute; top: 40%; left: 50%; transform: translate(-50%,-50%); color: var(--muted); font-weight: 600; font-size: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
