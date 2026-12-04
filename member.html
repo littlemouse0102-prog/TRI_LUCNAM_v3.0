@@ -45,9 +45,9 @@
             </div>
         </article>
 
-        <article class="tile s2 ring-tile">
+        <article class="tile s2 ring-tile" id="cupTile" role="button" tabindex="0" aria-label="Xem chi tiết cúp kế tiếp">
             <div class="ring" id="cupRing" style="--p:0"><b class="num" id="cupPct">0%</b></div>
-            <div class="cap">Cúp kế tiếp</div>
+            <div class="cap" id="cupCap">Cúp kế tiếp</div>
         </article>
 
         <article class="tile s2 sport k-swim"><div class="cap"><span class="dot"></span>Bơi</div><div class="num mid"><span id="userTotalSwim">0</span><span class="unit">km</span></div></article>
@@ -56,6 +56,11 @@
     </section>
 
     <div class="cta"><button class="btn" type="button" id="openLogBtn"><i class="fa-solid fa-plus"></i> Ghi buổi tập</button></div>
+    <button class="row sync-card" type="button" id="openSyncBtn">
+        <i class="fa-solid fa-arrows-rotate"></i>
+        <div class="grow"><div class="title">Đồng bộ tự động</div><div class="sub" id="syncCardSub">Kết nối Intervals.icu để buổi tập tự cập nhật</div></div>
+        <i class="fa-solid fa-chevron-right chev"></i>
+    </button>
 
     <!-- Nhật ký -->
     <div class="h2"><h2>Nhật ký</h2></div>
@@ -76,9 +81,9 @@
                 <div class="sub" id="deviationStatus">Đang phân tích chỉ số tập luyện...</div>
             </div>
             <div class="coach-block effort">
-                <div class="cap"><i class="fa-solid fa-fire"></i><br> ĐIỂM NỖ LỰC</div>
+                <div class="cap"><i class="fa-solid fa-fire"></i> ĐIỂM NỖ LỰC</div>
                 <div class="coach-dev"><b class="num mid" id="userEffort">--</b></div>
-                
+                <div class="sub">Chưa nhân độ lệch</div>
             </div>
         </div>
         <div class="coach-block">
@@ -105,6 +110,44 @@
 <nav class="tabbar" data-active="member"></nav>
 
 <!-- Mẫu bottom sheet ghi buổi tập (js/member.js nhân bản vào sheet) -->
+<template id="syncTpl">
+    <h2 class="sheet-title">Đồng bộ tự động</h2>
+
+    <div data-state="loading"><div class="empty">Đang kiểm tra kết nối...</div></div>
+
+    <!-- Chưa kết nối -->
+    <div data-state="off" hidden>
+        <ol class="sync-steps">
+            <li>Đăng nhập tài khoản Intervals.icu của bạn.
+                <a class="btn ghost link-btn" href="https://intervals.icu/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Mở Intervals.icu</a></li>
+            <li>Ở trang <b>Connections</b>, chọn kết nối với <b>đồng hồ</b> (Garmin, COROS, Polar...) hoặc <b>Strava</b> để buổi tập đổ về Intervals.icu.
+                <a class="btn ghost link-btn" id="syncOpenSite" href="https://intervals.icu/settings/connections" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-link"></i> Mở Connections</a></li>
+            <li>Vào <b>Developer Settings</b>, copy <b>Athlete ID</b> (dạng <i>i12345</i>) và <b>API Key</b>.
+                <a class="btn ghost link-btn" id="syncOpenDev" href="https://intervals.icu/settings" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-key"></i> Mở Developer Settings</a></li>
+            <li>Quay lại đây, dán vào hai ô dưới rồi bấm <b>Kết nối</b>.</li>
+        </ol>
+        <form id="syncForm" novalidate class="stack">
+            <div class="field"><label for="syncAthlete">Athlete ID</label><input id="syncAthlete" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="i12345"></div>
+            <div class="field"><label for="syncKey">API Key</label><input id="syncKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Dán API Key vào đây"></div>
+            <button class="btn" type="submit" id="syncSubmit">Kết nối và đồng bộ</button>
+            <p class="hint tight">API Key chỉ dùng để lấy buổi tập của bạn và được lưu trong sheet của CLB. Bạn có thể ngắt kết nối bất cứ lúc nào.</p>
+        </form>
+    </div>
+
+    <!-- Đã kết nối -->
+    <div data-state="on" hidden>
+        <div class="tile sync-ok">
+            <div class="cap">ĐÃ KẾT NỐI INTERVALS.ICU</div>
+            <div class="title" id="syncOnId">--</div>
+            <div class="sub" id="syncOnLast">Chưa đồng bộ</div>
+        </div>
+        <div class="stack" style="margin-top:14px">
+            <button class="btn" type="button" id="syncNow"><i class="fa-solid fa-arrows-rotate"></i> Đồng bộ lại ngay</button>
+            <button class="btn danger" type="button" id="syncOff">Ngắt kết nối</button>
+        </div>
+    </div>
+</template>
+
 <template id="logSheetTpl">
     <form id="logForm" novalidate>
         <div data-step="1">
