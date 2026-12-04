@@ -8,10 +8,52 @@
     const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
     const n2 = (n) => String(Math.round(n * 100) / 100);
     const lower = (v) => String(v ?? "").trim().toLowerCase();
-    const toast = (m, k) => TLN.ui.toast(m, k);
+    const toast = (m, k, ms) => TLN.ui.toast(m, k, ms);
 
     let currentUser = null;
     let myTotals = { swim: 0, bike: 0, run: 0, points: 0 };
+    let myCup = null;
+
+    /* ---------- Cúp kế tiếp ----------
+       • Cúp thứ k đạt khi hoàn thành cự ly IM (Bơi 1,9 km · Đạp 90 km · Chạy 21,1 km) × k (cộng dồn).
+       • Cúp 1, 2: còn đạt được khi đủ 100 / 200 điểm IM → tiến độ = max(% điểm, % cự ly).
+       • Từ cúp 3: tiến độ = trung bình cộng % của 3 môn (môn đã đủ tính 100%, môn thiếu tính theo tỷ lệ).
+       Muốn đổi quy định chỉ cần sửa các hằng số / hàm này. */
+    const IM_DIST = { swim: 1900, bike: 90, run: 21.1 };   // bơi tính bằng mét
+    const POINT_CUPS = { 1: 100, 2: 200 };                 // cúp có thể đạt bằng điểm IM
+
+    function cupProgress(cups, points, swim, bike, run) {
+        const k = Math.trunc(cups) + 1;
+        const ratio = (v, t) => Math.min(1, Math.max(0, v) / t);
+        const parts = [
+            { key: "swim", label: "🏊 Bơi", cur: swim / 1000, tar: IM_DIST.swim * k / 1000, r: ratio(swim, IM_DIST.swim * k) },
+            { key: "bike", label: "🚴 Đạp", cur: bike, tar: IM_DIST.bike * k, r: ratio(bike, IM_DIST.bike * k) },
+            { key: "run", label: "🏃 Chạy", cur: run, tar: IM_DIST.run * k, r: ratio(run, IM_DIST.run * k) }
+        ];
+        const distAvg = parts.reduce((t, p) => t + p.r, 0) / 3;
+        const byPoints = POINT_CUPS[k] !== undefined;
+        const pointsRatio = byPoints ? ratio(points, POINT_CUPS[k]) : 0;
+        const r = byPoints ? Math.max(pointsRatio, distAvg) : distAvg;
+        return { k, parts, distAvg, byPoints, pointTarget: POINT_CUPS[k], pointsRatio, points, pct: Math.floor(r * 100 + 1e-9) };
+    }
+
+    function openCupSheet() {
+        if (!myCup) return;
+        const c = myCup, f = (v) => (Math.round(v * 10) / 10).toString().replace(".", ",");
+        const bar = (label, text, r, key) =>
+            `<div class="cup-row"><div class="cup-line"><span>${label}</span><b class="num">${text}</b></div>` +
+            `<div class="bar${key ? " k-" + key : ""}"><i style="width:${Math.round(r * 100)}%"></i></div></div>`;
+        const sports = c.parts.map((p) => bar(p.label, `${f(p.cur)} / ${f(p.tar)} km · ${p.r >= 1 ? "✅ đủ" : Math.floor(p.r * 100) + "%"}`, p.r, p.key)).join("");
+        const rule = c.byPoints
+            ? `Cúp ${c.k} đạt khi đủ <b>${c.pointTarget} điểm IM</b> hoặc hoàn thành cự ly IM (Bơi 1,9 km · Đạp 90 km · Chạy 21,1 km).`
+            : `Từ cúp 3, tiến độ là <b>trung bình cộng</b> của 3 môn so với cự ly IM × ${c.k} (Bơi ${f(IM_DIST.swim * c.k / 1000)} km · Đạp ${f(IM_DIST.bike * c.k)} km · Chạy ${f(IM_DIST.run * c.k)} km). Môn đã đủ tính 100%.`;
+        const sheet = TLN.ui.openSheet(
+            `<h2 class="sheet-title">Cúp thứ ${c.k} · ${c.pct}%</h2><p class="hint left">${rule}</p>` +
+            (c.byPoints ? bar("⭐ Điểm IM", `${Math.round(c.points)} / ${c.pointTarget} đ · ${c.pointsRatio >= 1 ? "✅ đủ" : Math.floor(c.pointsRatio * 100) + "%"}`, c.pointsRatio, "") : "") +
+            `<div class="cup-sub">${c.byPoints ? "Hoặc theo cự ly IM" : "Theo từng môn"}</div>` + sports +
+            `<p class="hint left">${c.byPoints ? "Tiến độ hiển thị là mức cao hơn giữa hai cách." : `Trung bình 3 môn: ${Math.floor(c.distAvg * 100)}%.`}</p>`);
+        return sheet;
+    }
     const sortedCache = new WeakMap();
 
     /* ---------- Dữ liệu hiển thị ---------- */
@@ -62,15 +104,16 @@
         setText("userTotalBike", parseNum(bike).toFixed(1));
         setText("userTotalRun", parseNum(run).toFixed(1));
 
-        // Vòng tiến độ tới cúp kế tiếp: mỗi 🏆 = 100 điểm IM, tối đa 2 cúp
-        const pct = points >= 200 ? 100 : Math.round(points % 100);
-        $("cupRing").style.setProperty("--p", pct);
-        setText("cupPct", `${pct}%`);
+        // Vòng tiến độ tới cúp kế tiếp (quy tắc ở cupProgress)
+        myCup = cupProgress(cups, points, parseNum(swim), parseNum(bike), parseNum(run));
+        $("cupRing").style.setProperty("--p", myCup.pct);
+        setText("cupPct", `${myCup.pct}%`);
+        setText("cupCap", `Cúp thứ ${myCup.k}`);
 
         setText("userDeviation", me?.deviation || "--");
         setText("userEffort", me ? `${calcPoints(parseNum(swim), parseNum(bike), parseNum(run)).toFixed(0)}đ` : "--");
         setText("deviationStatus", me
-            ? (me.deviation ? `Điểm IM chênh lệch so với điểm nỗ lực: ${me.deviation}` : "Đang cập nhật chỉ số độ lệch...")
+            ? (me.deviation ? `Độ lệch: ${me.deviation}` : "Đang cập nhật chỉ số độ lệch...")
             : "Chưa có dữ liệu phân tích.");
         setText("trainingSuggestion", me
             ? (me.missing || "Chưa có đề xuất tập luyện mới.")
@@ -117,6 +160,81 @@
         if (!t) return 0;
         const dev = (Math.abs(s / t - 0.30) + Math.abs(b / t - 0.45) + Math.abs(r / t - 0.25)) / 3;
         return t * (1 - dev);
+    }
+
+    /* ---------- Đồng bộ Intervals.icu ---------- */
+    function setSyncCard(text) { const el = document.getElementById("syncCardSub"); if (el) el.textContent = text; }
+
+    async function refreshSyncCard() {
+        try {
+            const r = await callSystemAPI("intervalsStatus", {}, 0);
+            if (r && r.success) setSyncCard(r.connected ? "Đã kết nối" + (r.lastSync ? " · đồng bộ " + r.lastSync : "") : "Kết nối Intervals.icu để buổi tập tự cập nhật");
+        } catch (_) { /* im lặng: chỉ là trạng thái phụ */ }
+    }
+
+    async function openSyncSheet() {
+        const sheet = TLN.ui.openSheet(document.getElementById("syncTpl").content.cloneNode(true));
+        const q = (id) => sheet.querySelector("#" + id);
+        const state = (n) => sheet.querySelectorAll("[data-state]").forEach((el) => { el.hidden = el.dataset.state !== n; });
+
+        const showOn = (st) => { q("syncOnId").textContent = "Athlete ID: " + (st.athleteId || "--"); q("syncOnLast").textContent = st.lastSync ? "Đồng bộ lần cuối: " + st.lastSync : "Chưa đồng bộ lần nào"; state("on"); };
+        const busy = (btn, text, on) => { if (on) { btn.dataset.t = btn.innerHTML; btn.innerHTML = text; } else btn.innerHTML = btn.dataset.t; btn.disabled = on; };
+
+        try {
+            const st = await callSystemAPI("intervalsStatus", {}, 0);
+            if (!st || !st.success) { toast((st && st.msg) || "Không kiểm tra được kết nối", "err"); return TLN.ui.closeSheet(); }
+            st.connected ? showOn(st) : state("off");
+        } catch (_) { toast("Lỗi kết nối máy chủ, vui lòng thử lại", "err"); return TLN.ui.closeSheet(); }
+
+        q("syncForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const athleteId = q("syncAthlete").value.trim(), apiKey = q("syncKey").value.trim();
+            if (!athleteId || !apiKey) return toast("Vui lòng nhập Athlete ID và API Key", "err");
+            const btn = q("syncSubmit");
+            busy(btn, "Đang kết nối và đồng bộ...", true);
+            try {
+                const r = await callSystemAPI("connectIntervals", { athleteId, apiKey }, 0);
+                if (r && r.success) {
+                    toast(r.msg || "Đã kết nối");
+                    TLN.ui.closeSheet();
+                    refreshSyncCard();
+                    localStorage.removeItem("cache_getDashboard_{}");
+                    loadCached("getDashboard", {}, (d) => renderDashboard(d));
+                    return;
+                }
+                toast((r && r.msg) || "Không kết nối được", "err", 3600);
+            } catch (_) { toast("Lỗi kết nối máy chủ, vui lòng thử lại", "err"); }
+            busy(btn, "", false);
+        });
+
+        q("syncNow").addEventListener("click", async () => {
+            const btn = q("syncNow");
+            busy(btn, "Đang đồng bộ...", true);
+            try {
+                const r = await callSystemAPI("syncIntervalsNow", {}, 0);
+                toast((r && r.msg) || "Xong", r && r.success ? "ok" : "err", 3200);
+                if (r && r.success) {
+                    localStorage.removeItem("cache_getDashboard_{}");
+                    loadCached("getDashboard", {}, (d) => renderDashboard(d));
+                    const st = await callSystemAPI("intervalsStatus", {}, 0);
+                    if (st && st.success) showOn(st);
+                    refreshSyncCard();
+                }
+            } catch (_) { toast("Lỗi kết nối máy chủ, vui lòng thử lại", "err"); }
+            busy(btn, "", false);
+        });
+
+        q("syncOff").addEventListener("click", async () => {
+            if (!confirm("Ngắt kết nối Intervals.icu? Các buổi tập đã đồng bộ vẫn được giữ.")) return;
+            const btn = q("syncOff");
+            busy(btn, "Đang ngắt...", true);
+            try {
+                const r = await callSystemAPI("disconnectIntervals", {}, 0);
+                toast((r && r.msg) || "Xong", r && r.success ? "ok" : "err");
+                if (r && r.success) { TLN.ui.closeSheet(); refreshSyncCard(); return; }
+            } catch (_) { toast("Lỗi kết nối máy chủ, vui lòng thử lại", "err"); }
+            busy(btn, "", false);
+        });
     }
 
     function openLogSheet() {
@@ -209,6 +327,10 @@
         setText("userEyebrow", `Xin chào, ${currentUser.name || "thành viên"} · ${currentUser.id}`);
         initTabs();
         $("openLogBtn").addEventListener("click", openLogSheet);
+        $("openSyncBtn").addEventListener("click", openSyncSheet);
+        $("cupTile").addEventListener("click", openCupSheet);
+        $("cupTile").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCupSheet(); } });
+        refreshSyncCard();
         $("logoutBtn").addEventListener("click", () => TLN.logout());
         loadDashboard();
     });
