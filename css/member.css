@@ -53,3 +53,28 @@
 .coach-pair .cap { font-size: 11px; line-height: 1.3; }
 .coach-pair .sub { font-size: 12px; }
 .coach-block.effort .num { color: var(--accent-ink); }
+
+/* Đồng bộ Intervals.icu */
+.sync-card { width: 100%; margin-top: 12px; text-align: left; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+.sync-card > i:first-child { width: 28px; text-align: center; font-size: 18px; color: var(--accent-ink); }
+.sync-card .chev { color: var(--muted); font-size: 13px; }
+.sync-card:active { background: var(--surface-2); }
+.sync-steps { margin: 0 0 16px; padding-left: 22px; display: grid; gap: 10px; font-size: 15px; line-height: 1.45; color: var(--text); }
+.link-btn { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+.tight-stack { margin: 0 0 16px; }
+.sync-ok .title { margin-top: 8px; font-size: 18px; }
+.sync-ok .sub { margin-top: 4px; color: var(--muted); font-size: 14px; }
+.sync-ok { background: color-mix(in srgb, var(--accent) 14%, var(--surface-2)); }
+.sync-steps li .link-btn { margin-top: 10px; }
+.sync-steps { gap: 16px; }
+
+/* Chi tiết cúp kế tiếp */
+.ring-tile { cursor: pointer; }
+.hint.left { text-align: left; margin: 0 0 16px; line-height: 1.45; font-size: 14px; }
+.cup-row { margin-bottom: 14px; }
+.cup-line { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.cup-line b { font-size: 14px; color: var(--muted); white-space: nowrap; }
+.bar { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: var(--bar, var(--accent)); }
+.bar.k-swim { --bar: var(--swim); } .bar.k-bike { --bar: var(--bike); } .bar.k-run { --bar: var(--run); }
+.cup-sub { margin: 18px 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; }
