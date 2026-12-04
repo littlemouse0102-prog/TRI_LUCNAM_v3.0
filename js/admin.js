@@ -37,12 +37,14 @@
         const s = res.summary || {};
         setHtml("statMembers", String(users.length));
         setHtml("statCups", String(s.cup ?? s.cups ?? 0));
-        setHtml("statSwim", km(s.swim));
-        setHtml("statBike", km(s.bike));
-        setHtml("statRun", km(s.run));
-
         const now = new Date();
-        setHtml("statActivities", String(activities.filter((a) => { const d = new Date(a.date); return !isNaN(d) && sameDay(d, now); }).length));
+        const today = activities.filter((a) => { const d = new Date(a.date); return !isNaN(d) && sameDay(d, now); });
+        setHtml("statActivities", String(today.length));
+        // Bơi / Đạp / Chạy của ngày hôm nay (bơi lưu bằng mét → km)
+        const sumToday = (k) => today.reduce((t, a) => t + parseNum(a[k]), 0);
+        setHtml("statSwim", km(sumToday("swim") / 1000));
+        setHtml("statBike", km(sumToday("bike")));
+        setHtml("statRun", km(sumToday("run")));
 
         if (!users.length) return;
         const top = (key, factor, nameId, valId) => {
