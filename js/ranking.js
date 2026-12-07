@@ -40,11 +40,11 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderPodium() {
         const top = sorted(members.filter((m) => active(m, true))).slice(0, 3);
         const order = [top[1], top[0], top[2]];
-        const medals = { 1: "🥇", 2: "🥈", 3: "🥉" };
+        
         podium.innerHTML = order.map((m, i) => {
             if (!m) return '<div class="pod empty"></div>';
             const r = i === 1 ? 1 : i === 0 ? 2 : 3;
-            return `<div class="pod r${r}"><span class="medal">${medals[r]}</span>` +
+            return `<div class="pod r${r}"><span class="medal"></span>` +
                 `<img src="${avatar(m)}" loading="lazy" decoding="async" alt="" onerror="this.onerror=null;this.src=TLN.FALLBACK_AVATAR">` +
                 `<div class="nm">${esc(m.name)}</div><div class="val num">${esc(value(m))}</div></div>`;
         }).join("");
