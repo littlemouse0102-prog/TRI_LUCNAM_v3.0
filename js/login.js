@@ -1,5 +1,14 @@
 /* TRIATHLON LỤC NAM - LOGIN (login.js) — cần nạp sau js/api.js */
 document.addEventListener("DOMContentLoaded", () => {
+    // Đã đăng nhập từ trước (token còn lưu trên máy) → vào thẳng, không hỏi lại PIN.
+    // Nếu token hết hạn, lần gọi API đầu tiên sẽ tự đăng xuất và quay lại trang này.
+    try {
+        const saved = JSON.parse(localStorage.getItem("triathlon_user") || "null");
+        if (saved && saved.token) {
+            window.location.replace(saved.role === "ADMIN" ? "admin.html" : "member.html");
+            return;
+        }
+    } catch (_) { /* bỏ qua, hiện form đăng nhập */ }
     const form = document.getElementById("loginForm");
     const pinInput = document.getElementById("pinInput");
     const errorEl = document.getElementById("errorMessage");
