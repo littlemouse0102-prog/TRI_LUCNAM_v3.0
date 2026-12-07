@@ -75,6 +75,9 @@
         if (s > 0) parts.push(`🏊 ${n2(s)}m`);
         if (b > 0) parts.push(`🚴 ${n2(b)}km`);
         if (r > 0) parts.push(`🏃 ${n2(r)}km`);
+        const hr = parseNum(a.hr), mn = parseNum(a.min);
+        if (hr > 0) parts.push(`❤️ ${Math.round(hr)}`);
+        if (mn > 0) parts.push(`⏱ ${mn >= 60 ? Math.floor(mn / 60) + "h" + String(Math.round(mn % 60)).padStart(2, "0") : Math.round(mn) + "p"}`);
         const title = team ? esc(a.name || "Thành viên") : esc(fmtDateTime(a.date));
         const sub = team ? `${esc(fmtDateTime(a.date))} · ${esc(parts.join("  "))}` : esc(parts.join("  "));
         return `<div class="row"><div class="grow"><div class="title">${title}</div><div class="sub">${sub}</div></div>` +
@@ -121,6 +124,7 @@
 
         renderPaged($("historyLogList"), mine, (x) => activityRow(x, false), 30,
             '<div class="empty">Bạn chưa có hoạt động nào gần đây.<br>Tập luyện và ghi kết quả ngay nhé!</div>');
+        TLN.training.mount($("trainingStatus"), mine.map((x) => x.a));
         renderPaged($("activityList"), all, (x) => activityRow(x, true), 30,
             '<div class="empty">Chưa có hoạt động nào từ team.</div>');
     }
