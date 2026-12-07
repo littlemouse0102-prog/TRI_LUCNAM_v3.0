@@ -36,7 +36,6 @@
     function renderStats(res) {
         const s = res.summary || {};
         setHtml("statMembers", String(users.length));
-        setHtml("statCups", String(s.cup ?? s.cups ?? 0));
         const now = new Date();
         const today = activities.filter((a) => { const d = new Date(a.date); return !isNaN(d) && sameDay(d, now); });
         setHtml("statActivities", String(today.length));
@@ -45,6 +44,9 @@
         setHtml("statSwim", km(sumToday("swim") / 1000));
         setHtml("statBike", km(sumToday("bike")));
         setHtml("statRun", km(sumToday("run")));
+        // Tổng điểm hôm nay = bơi(m)×0.008 + đạp(km)×0.6 + chạy(km)×1.4 (điểm nỗ lực, chưa nhân độ lệch)
+        const pts = sumToday("swim") * 0.008 + sumToday("bike") * 0.6 + sumToday("run") * 1.4;
+        setHtml("statPoints", (Math.round(pts * 10) / 10).toString().replace(".", ","));
 
         if (!users.length) return;
         const top = (key, factor, nameId, valId) => {
