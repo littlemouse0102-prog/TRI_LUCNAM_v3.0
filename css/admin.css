@@ -1,0 +1,28 @@
+/* css/admin.css (v2) — riêng trang Admin */
+.hero { display: flex; align-items: center; gap: 16px; }
+.avatar.xl { width: 72px; height: 72px; flex-shrink: 0; border-radius: 50%; object-fit: cover; background: var(--surface-2); }
+.hero h2 { font-size: 24px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+.hero .sub { margin-top: 4px; color: var(--muted); font-size: 14px; }
+.tile .num.mid { margin-top: 8px; font-size: 24px; white-space: nowrap; }
+.tile .cap .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--k); margin-right: 4px; }
+.tile.s2 { grid-column: span 2; }
+.emoji { font-size: 22px; width: 28px; text-align: center; }
+
+.manage .row { width: 100%; text-align: left; color: var(--text); background: none; }
+.manage .row > i:first-child { width: 28px; text-align: center; font-size: 18px; color: var(--accent-ink); }
+.manage .row .chev { color: var(--muted); font-size: 13px; }
+.manage .row:active { background: var(--surface-2); }
+.logout-btn { margin-top: 28px; }
+
+.stack { display: grid; gap: 14px; }
+.hint { margin: -6px 0 14px; font-size: 13px; color: var(--muted); }
+.search { position: relative; margin: 0 0 12px; }
+.search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search input { width: 100%; min-height: 44px; padding: 0 14px 0 40px; font-size: 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); }
+.search input:focus { outline: none; border-color: var(--accent); }
+.scroll-list { max-height: 52dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--surface-2); border: 0; }
+.row .avatar-s { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--surface); flex-shrink: 0; }
+.row .sub { white-space: normal; }
+.row .edit-btn { flex-shrink: 0; }
+.sheet select { width: 100%; min-height: 48px; padding: 0 14px; font-size: 16px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface-2); color: var(--text); }
+.tile .num.mid small { font-size: 13px; font-weight: 600; color: var(--muted); }

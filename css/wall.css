@@ -1,0 +1,27 @@
+/* css/wall.css (v2) — Tủ cúp: lưới cúp theo màu giao diện (không dùng ảnh nền) */
+/* Khung và tiêu đề dùng chung .screen/.topbar của app.css để chuyển trang không bị vênh */
+.achievement-cabinet { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-content: start; min-height: 40vh; }
+.wall-hint { position: fixed; z-index: 5; left: 50%; bottom: calc(var(--tabbar-h) + 26px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--muted); background: color-mix(in srgb, var(--surface) 85%, transparent); border: 1px solid var(--line); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); white-space: nowrap; pointer-events: none; }
+.wall-msg { grid-column: 1 / -1; text-align: center; color: var(--muted); margin-top: 40px; font-weight: 600; padding: 0 24px; }
+
+/* Ô cúp */
+.cup-slot { position: relative; aspect-ratio: 1 / 1; min-width: 0; overflow: visible; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); cursor: pointer; z-index: 2; }
+.avatar-img { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); max-width: none; object-fit: contain; object-position: center; filter: grayscale(75%) brightness(.9); opacity: .85; transition: transform .35s cubic-bezier(.32,.72,0,1), filter .35s, opacity .35s; }
+.cup-slot:hover, .cup-slot.is-revealed { z-index: 20; border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+.cup-slot:hover .avatar-img, .cup-slot.is-revealed .avatar-img { transform: scale(1.1); opacity: 1; filter: grayscale(0) brightness(1.05) drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 55%, transparent)); }
+.avatar-shine { position: absolute; inset: 12px; pointer-events: none; opacity: 0; overflow: hidden; -webkit-mask-image: var(--png-mask); mask-image: var(--png-mask); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; transition: opacity .25s; }
+.avatar-shine::before { content: ""; position: absolute; top: -55%; left: -55%; width: 210%; height: 210%; background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.22) 45%, rgba(255,252,232,.95) 50%, rgba(255,255,255,.22) 55%, transparent 62%); transform: translate3d(-45%,-12%,0); }
+.cup-slot:hover .avatar-shine, .cup-slot.is-revealed .avatar-shine, .is-full-screen .avatar-shine { opacity: 1; }
+.cup-slot:hover .avatar-shine::before, .cup-slot.is-revealed .avatar-shine::before, .is-full-screen .avatar-shine::before { animation: gloss 1.6s ease-in-out infinite; }
+.is-full-screen .avatar-shine { inset: 18px; }
+@keyframes gloss { 0% { transform: translate3d(-45%,-12%,0); } 70%, 100% { transform: translate3d(45%,12%,0); } }
+
+/* Phóng to */
+.is-full-screen { display: flex; justify-content: center; align-items: center; position: fixed !important; top: 50% !important; left: 50% !important; transform: translate(-50%,-50%) !important; width: 88% !important; max-width: 350px !important; height: auto !important; aspect-ratio: auto; z-index: 99999 !important; padding: 18px; background: transparent !important; border-color: transparent !important; cursor: zoom-out; }
+.is-full-screen .avatar-img { position: static; width: 100% !important; height: auto !important; max-height: 68vh !important; object-fit: contain; opacity: 1; filter: grayscale(0) brightness(1.06) drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 60%, transparent)); }
+body.wall:has(.is-full-screen)::before { content: ""; position: fixed; inset: 0; z-index: 99998; background: rgba(0,0,0,.7); }
+
+.loading-spinner { position: absolute; top: 40%; left: 50%; transform: translate(-50%,-50%); color: var(--muted); font-weight: 600; font-size: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.loading-spinner::before { content: ""; width: 26px; height: 26px; border: 2.5px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: wallSpin .8s linear infinite; }
+@keyframes wallSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .avatar-img, .avatar-shine, .avatar-shine::before { transition: none; animation: none; } }
