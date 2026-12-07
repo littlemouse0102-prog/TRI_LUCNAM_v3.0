@@ -43,6 +43,11 @@
                 <span class="pill glass" id="userGlobalRank">Hạng #--</span>
                 <span class="pill glass" id="userCups">0 🏆</span>
             </div>
+            <div class="lvl" id="lvlBox" role="button" tabindex="0" aria-label="Xem cách tính rank">
+                <div class="lvl-top"><b><i class="lvl-gem" id="lvlGem"></i><span id="lvlName">Sắt IV</span></b><span id="lvlTotal"></span></div>
+                <div class="lvl-bar"><i id="lvlFill" style="width:0%"></i></div>
+                <div class="lvl-next" id="lvlNext"></div>
+            </div>
         </article>
 
         <article class="tile s2 ring-tile" id="cupTile" role="button" tabindex="0" aria-label="Xem chi tiết cúp kế tiếp">
@@ -191,6 +196,7 @@
 
 <script src="js/api.js" defer></script>
 <script src="js/ui.js" defer></script>
+<script src="js/level.js" defer></script>
 <script src="js/training.js" defer></script>
 <script src="js/member.js" defer></script>
 </body>
