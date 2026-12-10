@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi" data-shell>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Triathlon Lục Nam</title>
+<link rel="icon" type="image/png" href="avatars/TRILN.png">
+<link rel="apple-touch-icon" href="avatars/TRILN.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Triathlon Lục Nam">
+<link rel="manifest" href="manifest.json">
+<style>
+  html,body{margin:0;height:100%;background:#f2f1ec;overflow:hidden}
+  @media (prefers-color-scheme: dark){html,body{background:#0a0b0d}}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent}
+</style>
+<script>try{var m=localStorage.getItem('tln_mode');if(m==='dark'||m==='light')document.documentElement.style.colorScheme=m;if(m==='dark')document.documentElement.style.background='#0a0b0d'}catch(e){}</script>
+</head>
+<body>
+<iframe id="app" title="Triathlon Lục Nam" allow="autoplay"></iframe>
+<div id="sa" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
+<script src="js/music.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('app'),first=(location.hash||'').slice(1);
+  if(!first||/^[a-z]+:|^\/\//i.test(first))first='index.html';   // chỉ cho phép trang nội bộ
+  f.src=first;
+  // iOS không truyền vùng an toàn (tai thỏ, thanh Home) vào khung con → đo ở đây rồi chuyển xuống để thanh tab không bị lệch
+  function pushInsets(){
+    try{
+      var cs=getComputedStyle(document.getElementById('sa')),d=f.contentWindow.document.documentElement.style;
+      d.setProperty('--sa-top',cs.paddingTop);d.setProperty('--sa-right',cs.paddingRight);
+      d.setProperty('--sa-bottom',cs.paddingBottom);d.setProperty('--sa-left',cs.paddingLeft);
+    }catch(e){}
+  }
+  addEventListener('resize',pushInsets);addEventListener('orientationchange',pushInsets);
+  f.addEventListener('load',function(){
+    pushInsets();
+    try{
+      var w=f.contentWindow,p=w.location.pathname.split('/').pop()||'index.html';
+      history.replaceState(null,'','#'+p+w.location.search);
+      document.title=w.document.title||document.title;
+    }catch(e){}
+  });
+})();
+</script>
+</body>
+</html>

@@ -23,6 +23,14 @@
         ["Trắng", "#f4f4f5"], ["Băng", "#7dd3fc"], ["Dracula", "#bd93f9"], ["Nâu", "#d6a77a"]
     ];
 
+    /* Phong cách theo thương hiệu: giao diện (nền, thẻ, bo góc, chữ) ở css/app.css mục 9; màu nhấn gợi ý theo số thứ tự trong ACCENTS */
+    const STYLES = [
+        ["default", "Mặc định", 1], ["spotify", "Spotify", 3], ["nike", "Nike", 13], ["apple", "Apple", 9],
+        ["linear", "Linear", 4], ["notion", "Notion", 2], ["stripe", "Stripe", 5], ["airbnb", "Airbnb", 6],
+        ["tesla", "Tesla", 14], ["strava", "Strava", 13]
+    ];
+    const stylePref = () => { const v = LS.get("tln_style"); return STYLES.some((x) => x[0] === v) ? v : "default"; };
+
     const lum = (hex) => {
         const c = [1, 3, 5].map((i) => parseInt(hex.substr(i, 2), 16) / 255)
             .map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
@@ -45,6 +53,17 @@
         const m = modePref();
         if (m === "auto") root.removeAttribute("data-mode"); else root.setAttribute("data-mode", m);
 
+        const st = stylePref();
+        if (st === "default") root.removeAttribute("data-style"); else root.setAttribute("data-style", st);
+
+        // Font riêng của phong cách (tải khi chọn; chưa tải xong thì dùng font dự phòng)
+        const spec = window.TLN && TLN.STYLE_SPEC && TLN.STYLE_SPEC[st], fid = "tln-font";
+        let fl = document.getElementById(fid);
+        if (spec && spec.gf) {
+            if (!fl) { fl = document.createElement("link"); fl.id = fid; fl.rel = "stylesheet"; document.head.appendChild(fl); }
+            if (fl.href !== spec.gf) fl.href = spec.gf;
+        } else if (fl) fl.remove();
+
         const hex = ACCENTS[accentId()][1];
         root.style.setProperty("--accent", hex);
         root.style.setProperty("--on-accent", lum(hex) > 0.35 ? "#10130a" : "#ffffff");
@@ -52,10 +71,16 @@
         // Màu thanh trạng thái iPhone theo nền
         let meta = $('meta[name="theme-color"]');
         if (!meta) { meta = document.createElement("meta"); meta.name = "theme-color"; document.head.appendChild(meta); }
-        meta.content = isLight() ? "#f3f2ee" : "#0a0b0d";
+        meta.content = (getComputedStyle(root).getPropertyValue("--bg").trim()) || (isLight() ? "#f3f2ee" : "#0a0b0d");
     }
 
     function setAccent(n) { LS.set("app_theme", String(n)); applyAppearance(); }
+    function setStyle(id) {
+        const st = STYLES.find((x) => x[0] === id) || STYLES[0];
+        LS.set("tln_style", st[0]);
+        LS.set("app_theme", String(st[2]));   // màu nhấn đặc trưng của phong cách, vẫn đổi lại được ở ô chọn màu
+        applyAppearance();
+    }
     function setMode(m) { LS.set("tln_mode", m); applyAppearance(); }
 
     /* ---------- 3. Thanh tab ---------- */
@@ -68,7 +93,7 @@
     ];
 
     function currentRole() {
-        try { return String((JSON.parse(LS.get("triathlon_user") || "null") || {}).role || "").toUpperCase(); }
+        try { const u = JSON.parse(LS.get("triathlon_user") || "null") || {}; return String(u.role || u.role2 || "").trim().toUpperCase(); }
         catch (_) { return ""; }
     }
 
@@ -132,25 +157,128 @@
     }
 
     /* ---------- 6. Cài đặt (màu nhấn, sáng/tối, đăng xuất) ---------- */
+    function fxBlock() {
+        if (!(window.TLN && TLN.fx)) return "";
+        const c = TLN.fx.cfg;
+        const modes = [["auto", "Tự động"], ["season", "Theo mùa"], ["manual", "Thủ công"], ["off", "Tắt"]];
+        const ints = [[1, "Nhẹ"], [2, "Vừa"], [3, "Nhiều"]];
+        return `<div class="set-sec"><div class="cap" style="margin-bottom:10px">THỜI TIẾT</div>
+             <div class="wx3" data-role="wx3">${["Lục Nam", "Hà Nội", "Thái Bình"].map((n) => `<div class="wx"><b>${n}</b><span class="wx-t">--°</span><small>Đang tải…</small></div>`).join("")}</div>
+             <div class="cap" style="margin:16px 0 8px">HIỆU ỨNG</div>
+             <div class="seg" data-role="fxmode">${modes.map(([v, t]) =>
+                 `<button type="button" data-fxmode="${v}" class="${v === c.mode ? "active" : ""}">${t}</button>`).join("")}</div>
+             <select data-role="fxmanual" class="input" style="margin-top:10px;width:100%;${c.mode === "manual" ? "" : "display:none"}">${TLN.fx.presets.map(([v, t]) =>
+                 `<option value="${v}"${v === c.manual ? " selected" : ""}>${t}</option>`).join("")}</select>
+             <div class="seg" data-role="fxint" style="margin-top:10px">${ints.map(([v, t]) =>
+                 `<button type="button" data-fxint="${v}" class="${v === c.inten ? "active" : ""}">${t}</button>`).join("")}</div>
+             <div style="font-size:12px;opacity:.65;margin-top:6px">Tự động: theo dự báo Lục Nam (tuyết, mưa, nắng, lá rơi…), Tết và 2/9 có hiệu ứng riêng.</div></div>`;
+    }
+
+    const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+    const inl = (t) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+    function mdToHtml(md) {
+        const out = []; let list = false, tbl = false;
+        const close = () => { if (list) { out.push("</ul>"); list = false; } if (tbl) { out.push("</table>"); tbl = false; } };
+        md.split("\n").forEach((ln) => {
+            if (/^\|[-| ]+\|$/.test(ln)) return;
+            if (ln.startsWith("|")) { if (!tbl) { close(); out.push('<table class="sg-t">'); tbl = true; } out.push("<tr>" + ln.split("|").slice(1, -1).map((c) => `<td>${inl(c.trim())}</td>`).join("") + "</tr>"); return; }
+            if (ln.startsWith("- ")) { if (!list) { close(); out.push("<ul>"); list = true; } out.push(`<li>${inl(ln.slice(2))}</li>`); return; }
+            close();
+            if (ln.startsWith("# ")) return;
+            if (ln.startsWith("## ")) out.push(`<h3 class="sg-h">${inl(ln.slice(3))}</h3>`);
+            else if (ln.trim()) out.push(`<p>${inl(ln)}</p>`);
+        });
+        close(); return out.join("");
+    }
+    function openStyleGuide() {
+        const st = stylePref(), spec = window.TLN && TLN.STYLE_SPEC && TLN.STYLE_SPEC[st];
+        if (!spec) return;
+        openSheet(`<h2 class="sheet-title">Phong cách ${esc(spec.name)}</h2><div class="sg">${mdToHtml(spec.md)}</div>`);
+    }
+
+    function modeBox(modes, mode) {
+        return stylePref() === "default"
+            ? `<div class="seg" data-role="mode">${modes.map(([v, t]) =>
+                `<button type="button" data-mode="${v}" class="${v === mode ? "active" : ""}">${t}</button>`).join("")}</div>`
+            : `<div style="font-size:13px;opacity:.7">Phong cách này đã có sẵn nền sáng hoặc tối riêng. Chọn "Mặc định" để đổi Sáng/Tối.</div>`;
+    }
+
     function openSettings() {
         const cur = accentId(), mode = modePref();
         const modes = [["auto", "Tự động"], ["light", "Sáng"], ["dark", "Tối"]];
         const sh = openSheet(
             `<h2 class="sheet-title">Giao diện</h2>
-             <div class="cap" style="margin-bottom:8px">CHẾ ĐỘ</div>
-             <div class="seg" data-role="mode">${modes.map(([v, t]) =>
-                 `<button type="button" data-mode="${v}" class="${v === mode ? "active" : ""}">${t}</button>`).join("")}</div>
+             <div class="cap" style="margin-bottom:8px">PHONG CÁCH</div>
+             <div class="chips" data-role="style">${STYLES.map(([v, t]) =>
+                 `<button type="button" class="chip${v === stylePref() ? " active" : ""}" data-style-id="${v}">${t}</button>`).join("")}</div>
+             <button type="button" data-role="styleguide" style="margin-top:8px;font-size:13px;font-weight:600;color:var(--accent-ink)">Xem 8 mục thiết kế của phong cách này ›</button>
+             <div class="cap" style="margin:18px 0 8px">CHẾ ĐỘ</div>
+             <div data-role="modebox">${modeBox(modes, mode)}</div>
              <div class="cap" style="margin:18px 0 10px">MÀU NHẤN</div>
              <div class="swatches" data-role="accent">${ACCENTS.slice(1).map(([name, hex], i) =>
                  `<button type="button" class="swatch${i + 1 === cur ? " active" : ""}" data-accent="${i + 1}" ` +
                  `style="--s:${hex}" aria-label="${name}" title="${name}"></button>`).join("")}</div>
+             <div class="set-sec" data-role="musicsec">
+                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                     <div class="cap">NHẠC NỀN</div>
+                     ${window.TLN && TLN.music ? `<button type="button" data-role="music" aria-label="Nhạc nền" aria-pressed="${TLN.music.on}" style="display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:inherit;font-size:14px;font-weight:600"><i class="fa-solid ${TLN.music.on ? "fa-volume-high" : "fa-volume-xmark"}"></i> ${TLN.music.on ? "Nhạc: Bật" : "Nhạc: Tắt"}</button>` : ""}
+                 </div>
+                 <div data-role="musicbox"></div>
+             </div>
+             ${fxBlock()}
              <div style="margin-top:22px"><button type="button" class="btn danger" data-role="logout">Đăng xuất</button></div>`);
 
+        const wx = sh.querySelector('[data-role="wx3"]');
+        if (wx && window.TLN && TLN.fx && TLN.fx.cities) {
+            TLN.fx.cities().then((list) => {
+                if (!list || !list.length) { wx.querySelectorAll("small").forEach((x) => { x.textContent = "Chưa có dữ liệu"; }); return; }
+                wx.innerHTML = list.map((c, i) => `<div class="wx${i === 0 ? " main" : ""}"><b>${c.name}</b><span class="wx-t">${c.temp}°</span><small>${c.icon} ${c.label}</small><small>💨 ${c.wind} m/s</small><small>💧 ${c.hum}%</small></div>`).join("");
+            }).catch(() => {});
+        }
+        const mb = sh.querySelector('[data-role="musicbox"]');
+        if (mb && window.TLN && TLN.music && TLN.music.tracks) {
+            TLN.music.tracks().then((list) => {
+                if (!list.length) return;
+                mb.innerHTML = `<select data-role="musictrack" style="width:100%;min-height:44px;padding:0 12px;font-size:16px;font-weight:600;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface-2);color:var(--text)">${list.map((t) => `<option value="${esc(t.file)}"${t.file === TLN.music.track ? " selected" : ""}>${esc(t.name)}</option>`).join("")}</select>`;
+            }).catch(() => {});
+        }
+        sh.addEventListener("change", (e) => {
+            const mt = e.target.closest('[data-role="musictrack"]');
+            if (mt && TLN.music) { TLN.music.setTrack(mt.value); if (!TLN.music.on) TLN.music.set(true); } const o = e.target.closest('[data-role="fxmanual"]'); if (o && TLN.fx) TLN.fx.set({ manual: o.value }); });
         sh.onclick = (e) => {
             const m = e.target.closest("button[data-mode]"); // không dùng [data-mode] trần: <html> cũng mang thuộc tính này khi ép sáng/tối
             if (m) {
                 setMode(m.dataset.mode);
                 sh.querySelectorAll("button[data-mode]").forEach((b) => b.classList.toggle("active", b === m));
+                return;
+            }
+            if (e.target.closest('[data-role="styleguide"]')) { openStyleGuide(); return; }
+            const sc = e.target.closest("[data-style-id]");
+            if (sc) {
+                setStyle(sc.dataset.styleId);
+                sh.querySelectorAll("[data-style-id]").forEach((b) => b.classList.toggle("active", b === sc));
+                sh.querySelector('[data-role="modebox"]').innerHTML = modeBox(modes, modePref());
+                sh.querySelectorAll(".swatch").forEach((b) => b.classList.toggle("active", +b.dataset.accent === accentId()));
+                return;
+            }
+            const mu = e.target.closest('[data-role="music"]');
+            if (mu && TLN.music) {
+                const on = TLN.music.toggle();
+                mu.setAttribute("aria-pressed", on);
+                mu.innerHTML = `<i class="fa-solid ${on ? "fa-volume-high" : "fa-volume-xmark"}"></i> ${on ? "Nhạc: Bật" : "Nhạc: Tắt"}`;
+                return;
+            }
+            const fm = e.target.closest("[data-fxmode]");
+            if (fm && TLN.fx) {
+                TLN.fx.set({ mode: fm.dataset.fxmode });
+                sh.querySelectorAll("[data-fxmode]").forEach((b) => b.classList.toggle("active", b === fm));
+                const sel = sh.querySelector('[data-role="fxmanual"]'); if (sel) sel.style.display = fm.dataset.fxmode === "manual" ? "" : "none";
+                return;
+            }
+            const fi = e.target.closest("[data-fxint]");
+            if (fi && TLN.fx) {
+                TLN.fx.set({ inten: +fi.dataset.fxint });
+                sh.querySelectorAll("[data-fxint]").forEach((b) => b.classList.toggle("active", b === fi));
                 return;
             }
             const a = e.target.closest("[data-accent]");
@@ -166,7 +294,7 @@
     }
 
     /* ---------- 7. Khởi động ---------- */
-    TLN.ui = { ACCENTS, applyAppearance, setAccent, setMode, renderTabbar, openSheet, closeSheet, toast, openSettings };
+    TLN.ui = { STYLES, setStyle, ACCENTS, applyAppearance, setAccent, setMode, renderTabbar, openSheet, closeSheet, toast, openSettings };
 
     applyAppearance();
     window.matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", applyAppearance);

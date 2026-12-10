@@ -13,20 +13,22 @@
   --accent-ink: var(--accent);   /* màu nhấn dùng làm CHỮ (sáng: tự đậm lại để dễ đọc) */
 
   /* 3 môn */
-  --swim: #38bdf8;
-  --bike: #a3e635;
-  --run:  #fb923c;
-  --gold: #fbbf24;
-  --bad:  #ff5a5f;
+  /* 3 môn + vàng: cùng họ với màu nhấn (đổi sắc độ/độ sáng, không đổi sang màu khác họ) */
+  --swim: color-mix(in srgb, var(--accent-ink) 62%, #fff);
+  --bike: var(--accent-ink);
+  --run:  color-mix(in srgb, var(--accent-ink) 62%, #000);
+  --gold: color-mix(in srgb, var(--accent-ink) 72%, #fff);
+  --bad:  #ff5a5f;   /* chỉ dùng cho lỗi và thao tác xóa */
+  --btn-r: 999px;    /* bo của nút, ô tìm kiếm, chip…; phong cách vuông cạnh đặt nhỏ lại */
 
   /* chế độ tối (mặc định) */
-  --bg:        #0a0b0d;
-  --surface:   #14161a;
-  --surface-2: #1d2026;
+  --bg:        #000000;   /* đen tuyệt đối, không viền sáng, không bóng sáng */
+  --surface:   #0f1013;
+  --surface-2: #1a1c21;
   --line:      rgba(255, 255, 255, .08);
   --text:      #f4f5f7;
   --muted:     #8b919d;
-  --shadow:    0 1px 0 rgba(255,255,255,.04) inset, 0 12px 32px rgba(0,0,0,.35);
+  --shadow:    none;
 
   /* hình khối & nhịp */
   --r-lg: 28px;
@@ -49,7 +51,6 @@
     --bg: #f3f2ee; --surface: #ffffff; --surface-2: #ebeae5;
     --line: rgba(16,17,20,.09); --text: #101114; --muted: #6b717d;
     --shadow: 0 1px 2px rgba(16,17,20,.05), 0 10px 28px rgba(16,17,20,.07);
-    --swim: #0284c7; --bike: #4d7c0f; --run: #ea580c; --gold: #b45309;
     --accent-ink: color-mix(in srgb, var(--accent) 48%, #000);
     color-scheme: light;
   }
@@ -58,7 +59,6 @@
   --bg: #f3f2ee; --surface: #ffffff; --surface-2: #ebeae5;
   --line: rgba(16,17,20,.09); --text: #101114; --muted: #6b717d;
   --shadow: 0 1px 2px rgba(16,17,20,.05), 0 10px 28px rgba(16,17,20,.07);
-  --swim: #0284c7; --bike: #4d7c0f; --run: #ea580c; --gold: #b45309;
   --accent-ink: color-mix(in srgb, var(--accent) 48%, #000);
   color-scheme: light;
 }
@@ -82,8 +82,8 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
 .screen {
   /* +1px: trang ngắn (Tủ cúp) cũng cuộn được như các trang dài, để iOS không co khung nhìn làm thanh tab nhảy lên */
   width: 100%; max-width: 430px; margin: 0 auto; min-height: calc(100vh + 1px); min-height: calc(100dvh + 1px);
-  padding: calc(8px + env(safe-area-inset-top)) var(--pad)
-           calc(var(--tabbar-h) + 36px + env(safe-area-inset-bottom));
+  padding: calc(8px + var(--sa-top,env(safe-area-inset-top))) var(--pad)
+           calc(var(--tabbar-h) + 36px + var(--sa-bottom,env(safe-area-inset-bottom)));
 }
 
 /* Tiêu đề lớn kiểu iOS */
@@ -91,7 +91,7 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
 .topbar .eyebrow { font-size: 13px; font-weight: 600; color: var(--muted); }
 .topbar h1 { font-size: 34px; line-height: 1.05; font-weight: 800; letter-spacing: -.035em; }
 .icon-btn {
-  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: var(--btn-r); display: grid; place-items: center;
   background: var(--surface); border: 1px solid var(--line); color: var(--text); font-size: 16px;
 }
 .icon-btn:active { transform: scale(.94); }
@@ -125,7 +125,7 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
 
 /* Ô theo môn */
 .sport { display: flex; flex-direction: column; gap: 10px; }
-.sport .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--k); box-shadow: 0 0 12px var(--k); }
+.sport .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--k); }
 .sport .cap { display: flex; align-items: center; gap: 6px; }
 .sport .mid { color: var(--text); }
 .k-swim { --k: var(--swim); } .k-bike { --k: var(--bike); } .k-run { --k: var(--run); }
@@ -137,7 +137,7 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
-  min-height: 52px; padding: 0 22px; border-radius: 999px; font-weight: 700; font-size: 17px;
+  min-height: 52px; padding: 0 22px; border-radius: var(--btn-r); font-weight: 700; font-size: 17px;
   background: var(--accent); color: var(--on-accent); transition: transform .18s var(--ease), opacity .2s;
 }
 .btn:active { transform: scale(.97); }
@@ -146,16 +146,16 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
 .btn.danger { background: transparent; color: var(--bad); border: 1px solid var(--line); }
 .btn.sm { width: auto; min-height: 40px; font-size: 15px; padding: 0 16px; }
 
-.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 4px; }
-.seg button { min-height: 40px; border-radius: 999px; font-weight: 600; font-size: 15px; color: var(--muted); }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: var(--btn-r); padding: 4px; gap: 4px; }
+.seg button { min-height: 40px; border-radius: var(--btn-r); font-weight: 600; font-size: 15px; color: var(--muted); }
 .seg button.active { background: var(--accent); color: var(--on-accent); }
 
 .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
 .chips::-webkit-scrollbar { display: none; }
-.chip { flex-shrink: 0; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 600; font-size: 14px; color: var(--muted); }
+.chip { flex-shrink: 0; min-height: 36px; padding: 0 14px; border-radius: var(--btn-r); background: var(--surface); border: 1px solid var(--line); font-weight: 600; font-size: 14px; color: var(--muted); }
 .chip.active { background: var(--accent); color: var(--on-accent); border-color: transparent; }
 
-.pill { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--surface-2); }
+.pill { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: var(--btn-r); font-size: 12px; font-weight: 700; background: var(--surface-2); }
 .pill.accent { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent-ink); }
 
 /* Danh sách hàng */
@@ -188,14 +188,14 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
 /* ---------- 6. Thanh tab nổi (kiểu iOS mới) ---------- */
 .tabbar {
   position: fixed; left: 50%; transform: translateX(-50%); z-index: 50;
-  bottom: calc(10px + env(safe-area-inset-bottom)); width: min(398px, calc(100% - 2 * var(--pad))); height: var(--tabbar-h);
+  bottom: calc(10px + var(--sa-bottom,env(safe-area-inset-bottom))); width: min(398px, calc(100% - 2 * var(--pad))); height: var(--tabbar-h);
   display: flex; align-items: center; justify-content: space-around; padding: 6px;
   background: color-mix(in srgb, var(--surface) 82%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 16px 40px rgba(0,0,0,.35);
+  border: 1px solid var(--line); border-radius: var(--btn-r); box-shadow: 0 16px 40px rgba(0,0,0,.35);
 }
 .tabbar a {
-  flex: 1; height: 100%; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  flex: 1; height: 100%; border-radius: var(--btn-r); display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px; font-size: 10.5px; font-weight: 700; color: var(--muted); transition: background .25s var(--ease), color .25s;
 }
 .tabbar a i { font-size: 18px; }
@@ -207,7 +207,7 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
   position: fixed; left: 50%; bottom: 0; z-index: 100; width: 100%; max-width: 430px;
   transform: translate(-50%, 105%); transition: transform .35s var(--ease);
   background: var(--surface); border-radius: var(--r-lg) var(--r-lg) 0 0; border: 1px solid var(--line); border-bottom: 0;
-  padding: 10px var(--pad) calc(20px + env(safe-area-inset-bottom)); max-height: 90dvh; overflow-y: auto;
+  padding: 10px var(--pad) calc(20px + var(--sa-bottom,env(safe-area-inset-bottom))); max-height: 90dvh; overflow-y: auto;
 }
 .sheet::before { content: ""; display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 16px; }
 .sheet.open { transform: translate(-50%, 0); }
@@ -224,9 +224,9 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
 }
 .swatch.active::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--text); }
 .toast {
-  position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top)); z-index: 200; max-width: min(398px, calc(100% - 24px));
+  position: fixed; left: 50%; top: calc(12px + var(--sa-top,env(safe-area-inset-top))); z-index: 200; max-width: min(398px, calc(100% - 24px));
   transform: translate(-50%, -140%); transition: transform .35s var(--ease);
-  background: var(--text); color: var(--bg); font-weight: 600; font-size: 15px; padding: 12px 18px; border-radius: 999px;
+  background: var(--text); color: var(--bg); font-weight: 600; font-size: 15px; padding: 12px 18px; border-radius: var(--btn-r);
   box-shadow: 0 12px 30px rgba(0,0,0,.3);
 }
 .toast.show { transform: translate(-50%, 0); }
@@ -240,9 +240,9 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
 .lvl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; }
 .lvl-top b { font-weight: 800; }
 .lvl-top span { font-size: 12.5px; opacity: .75; }
-.lvl-bar { height: 8px; margin-top: 8px; border-radius: 999px; background: rgba(0,0,0,.18); overflow: hidden; }
+.lvl-bar { height: 8px; margin-top: 8px; border-radius: var(--btn-r); background: rgba(0,0,0,.18); overflow: hidden; }
 .lvl-bar i { display: block; height: 100%; border-radius: inherit; background: currentColor; transition: width .6s var(--ease); }
-.lvl-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; margin-top: 6px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--accent); color: var(--on-accent); }
+.lvl-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; margin-top: 6px; border-radius: var(--btn-r); font-size: 12px; font-weight: 800; background: var(--accent); color: var(--on-accent); }
 .lvl-chip[hidden] { display: none; }
 .val small.lv { margin-left: 6px; font-weight: 800; }
 .lvl-next { margin-top: 6px; font-size: 12.5px; opacity: .75; }
@@ -258,3 +258,70 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
 .rk-row b { font-size: 14px; color: var(--muted); }
 .rk-warn { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.45; background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--text); }
 .lvl-gem { display: inline-block; vertical-align: middle; }
+
+/* Các mục trong Giao diện (nhạc, thời tiết) tách bằng đường viền */
+.set-sec { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.set-sec + .set-sec { margin-top: 18px; }
+.wx3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.wx { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 10px 11px; display: grid; gap: 3px; min-width: 0; }
+.wx.main { border-color: var(--accent-ink); }
+.wx b { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.wx .wx-t { font-size: 28px; font-weight: 800; line-height: 1.05; font-family: var(--font-num); }
+.wx small { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+/* ---------- 9. Phong cách theo thương hiệu (data-style) · tạo bởi mk_styles.py, chọn ở Giao diện ---------- */
+html[data-style="spotify"]:root{--bg:#000000;--surface:#121212;--surface-2:#232323;--line:rgba(255,255,255,.07);--text:#ffffff;--muted:#b3b3b3;--shadow:none;--r-lg:16px;--r-md:12px;--r-sm:8px;--btn-r:999px;--gap:10px;--pad:16px;--font:"Figtree","DM Sans",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--font-num:"Figtree",ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;--accent-ink:var(--accent);color-scheme:dark}
+html[data-style=spotify] .btn,html[data-style=spotify] .seg,html[data-style=spotify] .seg button,html[data-style=spotify] .chip,html[data-style=spotify] .pill,html[data-style=spotify] .lvl-chip,html[data-style=spotify] .icon-btn:not(.round){border-radius:var(--btn-r)}
+html[data-style=spotify] .topbar h1{font-size:30px;font-weight:800;text-transform:none;font-style:normal;letter-spacing:-.03em}
+html[data-style=spotify] .tabbar{border-radius:999px}html[data-style=spotify] .tabbar a{border-radius:999px}
+html[data-style="nike"]:root{--bg:#000000;--surface:#101010;--surface-2:#1f1f1f;--line:rgba(255,255,255,.1);--text:#ffffff;--muted:#9e9e9e;--shadow:none;--r-lg:6px;--r-md:4px;--r-sm:2px;--btn-r:2px;--gap:8px;--pad:16px;--font:"Barlow",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--font-num:"Barlow Condensed","Barlow",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--accent-ink:var(--accent);color-scheme:dark}
+html[data-style=nike] .btn,html[data-style=nike] .seg,html[data-style=nike] .seg button,html[data-style=nike] .chip,html[data-style=nike] .pill,html[data-style=nike] .lvl-chip,html[data-style=nike] .icon-btn:not(.round){border-radius:var(--btn-r)}
+html[data-style=nike] .topbar h1{font-size:40px;font-weight:800;text-transform:uppercase;font-style:normal;letter-spacing:-.01em}
+html[data-style=nike] .tabbar{left:0;right:0;transform:none;width:100%;bottom:0;height:calc(var(--tabbar-h) + var(--sa-bottom,env(safe-area-inset-bottom)));padding:6px 10px calc(6px + var(--sa-bottom,env(safe-area-inset-bottom)));border-radius:0;border-width:1px 0 0;box-shadow:none;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-style=nike] .tabbar a{border-radius:var(--btn-r)}
+html[data-style=nike] .btn,html[data-style=nike] .chip{text-transform:uppercase;letter-spacing:.04em;font-weight:800}html[data-style=nike] .big,html[data-style=nike] .mid{font-weight:800}
+html[data-style="apple"]:root{--bg:#f2f2f7;--surface:#ffffff;--surface-2:#e9e9ee;--line:rgba(60,60,67,.12);--text:#000000;--muted:#8e8e93;--shadow:0 1px 3px rgba(0,0,0,.06);--r-lg:22px;--r-md:16px;--r-sm:12px;--btn-r:14px;--gap:14px;--pad:18px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--font-num:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;--accent-ink:color-mix(in srgb,var(--accent) 48%,#000);color-scheme:light}
+html[data-style=apple] .btn,html[data-style=apple] .seg,html[data-style=apple] .seg button,html[data-style=apple] .chip,html[data-style=apple] .pill,html[data-style=apple] .lvl-chip,html[data-style=apple] .icon-btn:not(.round){border-radius:var(--btn-r)}
+html[data-style=apple] .topbar h1{font-size:34px;font-weight:700;text-transform:none;font-style:normal;letter-spacing:-.03em}
+html[data-style=apple] .tabbar{border-radius:14px}html[data-style=apple] .tabbar a{border-radius:14px}
+html[data-style=apple] .tabbar{-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);background:color-mix(in srgb,var(--surface) 70%,transparent)}
+html[data-style="linear"]:root{--bg:#000000;--surface:#0b0b0c;--surface-2:#151517;--line:rgba(255,255,255,.07);--text:#f7f8f8;--muted:#8a8f98;--shadow:none;--r-lg:12px;--r-md:8px;--r-sm:6px;--btn-r:8px;--gap:10px;--pad:16px;--font:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--font-num:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--accent-ink:var(--accent);color-scheme:dark}
+html[data-style=linear] .btn,html[data-style=linear] .seg,html[data-style=linear] .seg button,html[data-style=linear] .chip,html[data-style=linear] .pill,html[data-style=linear] .lvl-chip,html[data-style=linear] .icon-btn:not(.round){border-radius:var(--btn-r)}
+html[data-style=linear] .topbar h1{font-size:26px;font-weight:600;text-transform:none;font-style:normal;letter-spacing:-.04em}
+html[data-style=linear] .tabbar{left:0;right:0;transform:none;width:100%;bottom:0;height:calc(var(--tabbar-h) + var(--sa-bottom,env(safe-area-inset-bottom)));padding:6px 10px calc(6px + var(--sa-bottom,env(safe-area-inset-bottom)));border-radius:0;border-width:1px 0 0;box-shadow:none;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-style=linear] .tabbar a{border-radius:var(--btn-r)}
+html[data-style="notion"]:root{--bg:#fbfbfa;--surface:#ffffff;--surface-2:#f1f1ef;--line:rgba(55,53,47,.13);--text:#37352f;--muted:#787774;--shadow:none;--r-lg:8px;--r-md:6px;--r-sm:4px;--btn-r:6px;--gap:10px;--pad:18px;--font:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--font-num:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--accent-ink:color-mix(in srgb,var(--accent) 48%,#000);color-scheme:light}
+html[data-style=notion] .btn,html[data-style=notion] .seg,html[data-style=notion] .seg button,html[data-style=notion] .chip,html[data-style=notion] .pill,html[data-style=notion] .lvl-chip,html[data-style=notion] .icon-btn:not(.round){border-radius:var(--btn-r)}
+html[data-style=notion] .topbar h1{font-size:30px;font-weight:700;text-transform:none;font-style:normal;letter-spacing:-.02em}
+html[data-style=notion] .tabbar{left:0;right:0;transform:none;width:100%;bottom:0;height:calc(var(--tabbar-h) + var(--sa-bottom,env(safe-area-inset-bottom)));padding:6px 10px calc(6px + var(--sa-bottom,env(safe-area-inset-bottom)));border-radius:0;border-width:1px 0 0;box-shadow:none;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-style=notion] .tabbar a{border-radius:var(--btn-r)}
+html[data-style=notion] .tile,html[data-style=notion] .list,html[data-style=notion] .tabbar{box-shadow:none}
+html[data-style="stripe"]:root{--bg:#f6f9fc;--surface:#ffffff;--surface-2:#eef2f8;--line:rgba(10,37,64,.1);--text:#0a2540;--muted:#697386;--shadow:0 2px 5px rgba(50,50,93,.1), 0 1px 2px rgba(0,0,0,.08);--r-lg:14px;--r-md:10px;--r-sm:6px;--btn-r:8px;--gap:12px;--pad:16px;--font:"Source Sans 3","Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--font-num:"Source Sans 3","Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--accent-ink:color-mix(in srgb,var(--accent) 48%,#000);color-scheme:light}
+html[data-style=stripe] .btn,html[data-style=stripe] .seg,html[data-style=stripe] .seg button,html[data-style=stripe] .chip,html[data-style=stripe] .pill,html[data-style=stripe] .lvl-chip,html[data-style=stripe] .icon-btn:not(.round){border-radius:var(--btn-r)}
+html[data-style=stripe] .topbar h1{font-size:30px;font-weight:700;text-transform:none;font-style:normal;letter-spacing:-.02em}
+html[data-style=stripe] .tabbar{border-radius:8px}html[data-style=stripe] .tabbar a{border-radius:8px}
+html[data-style="airbnb"]:root{--bg:#f7f7f7;--surface:#ffffff;--surface-2:#efefef;--line:rgba(34,34,34,.1);--text:#222222;--muted:#717171;--shadow:0 6px 16px rgba(0,0,0,.08);--r-lg:24px;--r-md:18px;--r-sm:12px;--btn-r:12px;--gap:14px;--pad:18px;--font:"Nunito Sans","Figtree",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--font-num:"Nunito Sans",ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;--accent-ink:color-mix(in srgb,var(--accent) 48%,#000);color-scheme:light}
+html[data-style=airbnb] .btn,html[data-style=airbnb] .seg,html[data-style=airbnb] .seg button,html[data-style=airbnb] .chip,html[data-style=airbnb] .pill,html[data-style=airbnb] .lvl-chip,html[data-style=airbnb] .icon-btn:not(.round){border-radius:var(--btn-r)}
+html[data-style=airbnb] .topbar h1{font-size:30px;font-weight:800;text-transform:none;font-style:normal;letter-spacing:-.02em}
+html[data-style=airbnb] .tabbar{border-radius:12px}html[data-style=airbnb] .tabbar a{border-radius:12px}
+html[data-style="tesla"]:root{--bg:#ffffff;--surface:#f4f4f4;--surface-2:#e8e8e8;--line:rgba(23,26,32,.08);--text:#171a20;--muted:#5c5e62;--shadow:none;--r-lg:4px;--r-md:4px;--r-sm:4px;--btn-r:4px;--gap:10px;--pad:20px;--font:"Montserrat",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--font-num:"Montserrat",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--accent-ink:color-mix(in srgb,var(--accent) 48%,#000);color-scheme:light}
+html[data-style=tesla] .btn,html[data-style=tesla] .seg,html[data-style=tesla] .seg button,html[data-style=tesla] .chip,html[data-style=tesla] .pill,html[data-style=tesla] .lvl-chip,html[data-style=tesla] .icon-btn:not(.round){border-radius:var(--btn-r)}
+html[data-style=tesla] .topbar h1{font-size:26px;font-weight:500;text-transform:none;font-style:normal;letter-spacing:0}
+html[data-style=tesla] .tabbar{left:0;right:0;transform:none;width:100%;bottom:0;height:calc(var(--tabbar-h) + var(--sa-bottom,env(safe-area-inset-bottom)));padding:6px 10px calc(6px + var(--sa-bottom,env(safe-area-inset-bottom)));border-radius:0;border-width:1px 0 0;box-shadow:none;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-style=tesla] .tabbar a{border-radius:var(--btn-r)}
+html[data-style=tesla] .tile,html[data-style=tesla] .list{border-color:transparent;box-shadow:none}html[data-style=tesla] .tabbar{box-shadow:none}
+html[data-style="strava"]:root{--bg:#f7f7fa;--surface:#ffffff;--surface-2:#efeff3;--line:rgba(36,36,40,.1);--text:#242428;--muted:#6d6d78;--shadow:0 1px 2px rgba(0,0,0,.06);--r-lg:8px;--r-md:6px;--r-sm:4px;--btn-r:6px;--gap:10px;--pad:16px;--font:"Poppins","Barlow",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--font-num:"Barlow Condensed","Poppins",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--accent-ink:color-mix(in srgb,var(--accent) 48%,#000);color-scheme:light}
+html[data-style=strava] .btn,html[data-style=strava] .seg,html[data-style=strava] .seg button,html[data-style=strava] .chip,html[data-style=strava] .pill,html[data-style=strava] .lvl-chip,html[data-style=strava] .icon-btn:not(.round){border-radius:var(--btn-r)}
+html[data-style=strava] .topbar h1{font-size:34px;font-weight:800;text-transform:none;font-style:italic;letter-spacing:-.02em}
+html[data-style=strava] .tabbar{left:0;right:0;transform:none;width:100%;bottom:0;height:calc(var(--tabbar-h) + var(--sa-bottom,env(safe-area-inset-bottom)));padding:6px 10px calc(6px + var(--sa-bottom,env(safe-area-inset-bottom)));border-radius:0;border-width:1px 0 0;box-shadow:none;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-style=strava] .tabbar a{border-radius:var(--btn-r)}
+html[data-style=strava] .h2 h2{font-style:italic}html[data-style=strava] .big,html[data-style=strava] .mid,html[data-style=strava] .num{font-family:var(--font-num)}
+
+/* Hướng dẫn phong cách (sheet) */
+.sg { font-size: 14px; line-height: 1.5; }
+.sg p { margin: 0 0 8px; color: var(--muted); }
+.sg .sg-h { font-size: 15px; font-weight: 800; margin: 16px 0 6px; letter-spacing: -.01em; color: var(--text); }
+.sg ul { margin: 0 0 8px 18px; padding: 0; } .sg li { margin: 2px 0; }
+.sg code { font-size: 12.5px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+.sg-t { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 13px; }
+.sg-t td { padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.sg-t tr:first-child td { font-weight: 700; color: var(--muted); }

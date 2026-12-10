@@ -18,7 +18,7 @@
     <!-- Chống nháy màu: áp chế độ sáng/tối + màu nhấn trước khi vẽ trang -->
     <script>try{var l=localStorage,m=l.getItem('tln_mode'),n=+l.getItem('app_theme')||1,
     A=['','#c6f432','#94a3b8','#34d399','#818cf8','#a78bfa','#fb7185','#fbbf24','#22d3ee','#38bdf8','#2dd4bf','#e879f9','#a3e635','#fb923c','#f87171','#facc15','#c084fc','#f4f4f5','#7dd3fc','#bd93f9','#d6a77a'],
-    r=document.documentElement;if(m==='light'||m==='dark')r.setAttribute('data-mode',m);
+    r=document.documentElement;if(m==='light'||m==='dark')r.setAttribute('data-mode',m);var st=l.getItem('tln_style');if(st&&st!=='default')r.setAttribute('data-style',st);
     r.style.setProperty('--accent',A[n]||A[1]);}catch(e){}</script>
     <link rel="stylesheet" href="css/app.css">
     <link rel="stylesheet" href="css/login.css">
@@ -47,7 +47,9 @@
 </main>
 
 <script src="js/api.js" defer></script>
+<script src="js/styles.js" defer></script>
 <script src="js/ui.js" defer></script>
+<script src="js/music.js" defer></script>
 <script src="js/login.js" defer></script>
 </body>
 </html>

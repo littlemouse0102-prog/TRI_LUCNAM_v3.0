@@ -2,7 +2,7 @@
   "name": "Triathlon Lục Nam",
   "short_name": "Triathlon LN",
   "description": "Theo dõi thành tích câu lạc bộ Triathlon Lục Nam",
-  "start_url": "index.html",
+  "start_url": "app.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

@@ -13,7 +13,7 @@
         { key: "silver",      name: "Bạc",           color: "#b8c4d0", start: 350,  step: 62.5 },
         { key: "gold",        name: "Vàng",          color: "#f2c230", start: 600,  step: 75 },
         { key: "platinum",    name: "Bạch Kim",      color: "#3fc7c0", start: 900,  step: 87.5 },
-        { key: "emerald",     name: "Ngọc Lục Bảo",  color: "#2fbf71", start: 1250, step: 100 },
+        { key: "emerald",     name: "Lục Bảo",  color: "#2fbf71", start: 1250, step: 100 },
         { key: "diamond",     name: "Kim Cương",     color: "#5b8dff", start: 1650, step: 112.5 },
         { key: "master",      name: "Cao Thủ",       color: "#b05cf0", start: 2100 },
         { key: "grandmaster", name: "Đại Cao Thủ",   color: "#ef4c5b", start: 2700 },
@@ -76,6 +76,21 @@
     /** Giữ tên cũ cho ranking/profile: Map(mã → điểm IM trong cửa sổ) */
     function lifetimeMap(res) { const m = new Map(); rankMap(res).forEach((v, k) => m.set(k, v.now)); return m; }
 
+    /* Độ lệch giữa 3 môn và tỷ lệ 30/45/25: dưới 1% xuất sắc, dưới 5% đạt chuẩn; 5% – 50% chia thành các mức, từ 50% trở lên là rất lệch. */
+    const BANDS = [
+        { max: 1,  key: "great", label: "Xuất sắc",   note: "dưới 1%" },
+        { max: 5,  key: "std",   label: "Đạt chuẩn",  note: "1% – 5%" },
+        { max: 10, key: "near",  label: "Gần chuẩn",  note: "5% – 10%" },
+        { max: 20, key: "mild",  label: "Hơi lệch",   note: "10% – 20%" },
+        { max: 30, key: "off",   label: "Lệch",       note: "20% – 30%" },
+        { max: 50, key: "far",   label: "Lệch nhiều", note: "30% – 50%" },
+        { max: Infinity, key: "bad", label: "Rất lệch", note: "từ 50%" }
+    ];
+    function devBand(devPercent) {   // devPercent: 3.2 nghĩa là lệch 3,2%
+        const d = Math.max(0, parseFloat(devPercent) || 0);
+        return Object.assign({ dev: d }, BANDS.find((x) => d < x.max));
+    }
+    T.devBand = devBand; T.DEV_BANDS = BANDS;
     T.rankMap = rankMap;
     T.lifetimeMap = lifetimeMap;
     T.WINDOW_DAYS = WINDOW_DAYS;

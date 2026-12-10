@@ -11,11 +11,11 @@
     const CFG = { shortDays: 7, longDays: 42, recoveryMax: 96, recoveryCap: 6, minBase: 20 };
     const DAY = 86400000, WD = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
     const ZONES = [   // theo tỉ lệ tải (%), từ cao xuống thấp
-        { key: "over", min: 150, name: "Quá mức", range: "≥150%", color: "#ff5a5f", desc: "Tập luyện gần đây có thể gây quá tải" },
-        { key: "opt", min: 100, name: "Tối ưu", range: "100%-149%", color: "#ff7a45", desc: "Tải tập luyện đã tăng lên trong bảy ngày qua và Tải dài hạn đang được cải thiện" },
-        { key: "keep", min: 80, name: "Đang duy trì", range: "80%-99%", color: "#ffa726", desc: "Tải tập luyện 7 ngày qua ổn định, Tải dài hạn được duy trì" },
-        { key: "back", min: 50, name: "Tập trở lại/Thi đấu", range: "50%-79%", color: "#ffca28", desc: "\"Tập trở lại\" nghĩa là việc tăng Tải tập luyện gần đây giúp tăng thể lực của bạn.\n\"Thi đấu\" nghĩa là việc giảm Tải tập luyện 7 ngày qua đưa cơ thể bạn vào trạng thái sẵn sàng cho một hoạt động gắng sức đáng kể" },
-        { key: "down", min: 0, name: "Đang giảm", range: "0%-49%", color: "#ffd54f", desc: "Tải tập luyện gần đây thấp, Tải dài hạn đang giảm dần" }
+        { key: "over", min: 150, name: "Quá mức", range: "≥150%", color: "color-mix(in srgb, var(--accent-ink) 55%, var(--text))", desc: "Tập luyện gần đây có thể gây quá tải" },
+        { key: "opt", min: 100, name: "Tối ưu", range: "100%-149%", color: "var(--accent-ink)", desc: "Tải tập luyện đã tăng lên trong bảy ngày qua và Tải dài hạn đang được cải thiện" },
+        { key: "keep", min: 80, name: "Đang duy trì", range: "80%-99%", color: "color-mix(in srgb, var(--accent-ink) 78%, var(--muted))", desc: "Tải tập luyện 7 ngày qua ổn định, Tải dài hạn được duy trì" },
+        { key: "back", min: 50, name: "Tập trở lại/Thi đấu", range: "50%-79%", color: "color-mix(in srgb, var(--accent-ink) 56%, var(--muted))", desc: "\"Tập trở lại\" nghĩa là việc tăng Tải tập luyện gần đây giúp tăng thể lực của bạn.\n\"Thi đấu\" nghĩa là việc giảm Tải tập luyện 7 ngày qua đưa cơ thể bạn vào trạng thái sẵn sàng cho một hoạt động gắng sức đáng kể" },
+        { key: "down", min: 0, name: "Đang giảm", range: "0%-49%", color: "color-mix(in srgb, var(--accent-ink) 34%, var(--muted))", desc: "Tải tập luyện gần đây thấp, Tải dài hạn đang giảm dần" }
     ];
 
     const dk = (d) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
@@ -162,20 +162,20 @@
         const X = (iw) => (i) => (i / (N - 1)) * iw;
         const xl = (iw, h) => [0, 0.25, 0.5, 0.75, 1].map((f) => { const p = pts[Math.round(f * (N - 1))].d; return `<text x="${(f * iw).toFixed(1)}" y="${h - 4}" text-anchor="${f === 0 ? "start" : f === 1 ? "end" : "middle"}" class="ax">${p.getMonth() + 1}/${p.getDate()}</text>`; }).join("");
         const line = (key, color, iw, y) => `<polyline fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p, i) => `${X(iw)(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join(" ")}"/>`;
-        const c1 = chart(340, 200, 34, ticks, mx, (iw, y) => line("a", "#3b6cff", iw, y) + line("c", "#a3e635", iw, y), xl);
+        const c1 = chart(340, 200, 34, ticks, mx, (iw, y) => line("a", "var(--accent-ink)", iw, y) + line("c", "var(--muted)", iw, y), xl);
         const RM = 180, rt = [0, 50, 80, 100, 150, 180];
         const c2 = `<svg class="tr-chart" viewBox="0 0 340 230" role="img">` + (() => {
             const iw = 306, y = (v) => 230 - 24 - (Math.min(v, RM) / RM) * 196;
             return rt.map((v) => `<line x1="8" x2="${iw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${v === 0 ? "" : 'stroke-dasharray="3 4"'}/><text x="340" y="${y(v) + 4}" text-anchor="end" class="ax">${v}%</text>`).join("") +
-                `<rect x="8" y="${y(150)}" width="${iw - 8}" height="${y(100) - y(150)}" fill="color-mix(in srgb, #ff7a45 22%, transparent)"/>` +
+                `<rect x="8" y="${y(150)}" width="${iw - 8}" height="${y(100) - y(150)}" fill="color-mix(in srgb, var(--accent) 22%, transparent)"/>` +
                 ZONES.map((z, i) => { const top = i === 0 ? RM : ZONES[i - 1].min, bot = z.min; return `<rect x="0" y="${y(top)}" width="3" height="${y(bot) - y(top) - 2}" rx="1.5" fill="${z.color}"/>`; }).join("") +
                 `<polyline fill="none" stroke="var(--text)" stroke-width="2.2" stroke-linejoin="round" points="${pts.filter((p) => p.r != null).map((p) => `${(8 + (pts.indexOf(p) / (N - 1)) * (iw - 8)).toFixed(1)},${y(p.r).toFixed(1)}`).join(" ")}"/>` +
                 xl(iw, 230);
         })() + `</svg>`;
         const label = `${dm(start)}–${dm(end)}, ${end.getFullYear()}`;
         return nav("Tình trạng luyện tập") + segs([["m", "Tháng"], ["d90", "90 ngày"], ["m6", "6 tháng"], ["y", "Năm"]], st.mode) + pager(label, st.off) +
-            `<div class="tr-legend"><span><i style="background:#3b6cff"></i>Tải ngắn hạn</span><span><i style="background:#a3e635"></i>Tải dài hạn</span></div>` + c1 +
-            `<div class="tr-legend"><span><i style="background:var(--text)"></i>Tỉ lệ tải</span><span><i style="background:#ff7a45"></i>Khuyến nghị</span></div>` + c2 +
+            `<div class="tr-legend"><span><i style="background:#3b6cff"></i>Tải ngắn hạn</span><span><i style="background:var(--muted)"></i>Tải dài hạn</span></div>` + c1 +
+            `<div class="tr-legend"><span><i style="background:var(--text)"></i>Tỉ lệ tải</span><span><i style="background:var(--accent-ink)"></i>Khuyến nghị</span></div>` + c2 +
             `<div class="tr-zones">${ZONES.map((z) => `<div><b><i style="background:${z.color}"></i>${z.name} <small>(${z.range})</small></b><p>${nl2br(z.desc)}</p></div>`).join("")}</div>` +
             explain("fa-stairs", "Tìm hiểu Tình trạng luyện tập", "Tải dài hạn: khối lượng tập luyện cơ thể đang thích nghi, tính từ 6 tuần gần nhất.<br>Tải ngắn hạn: lượng tải cơ thể phải chịu trong 7 ngày qua.<br>Tình trạng luyện tập: tỉ lệ giữa Tải ngắn hạn và Tải dài hạn, cho biết mức kích thích cơ thể nhận được trong 7 ngày vừa qua. Kích thích nằm trong phạm vi chịu đựng giúp cải thiện thể lực nhanh; vượt quá có thể làm tăng nguy cơ chấn thương.");
     }

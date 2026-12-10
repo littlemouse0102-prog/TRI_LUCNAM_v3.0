@@ -360,6 +360,28 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZE-xrzeiJUWsc
     });
 
     /* ==================== XUẤT RA PHẠM VI TOÀN CỤC ==================== */
+    /* ---------- Giữ đăng nhập ----------
+       • Token có dạng id.role.hếtHạn.chữKý; còn dưới 60 ngày thì xin server cấp token mới 90 ngày (người dùng thường xuyên không bao giờ hết hạn).
+       • Xin trình duyệt không tự xóa dữ liệu của app (storage.persist). Lưu ý: Safari trên iPhone vẫn có thể xóa dữ liệu web sau ~7 ngày
+         không mở nếu KHÔNG thêm app vào Màn hình chính; trình duyệt trong Zalo/Facebook cũng hay mất dữ liệu. */
+    function keepSignedIn() {
+        try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) { /* bỏ qua */ }
+        try {
+            const u = JSON.parse(localStorage.getItem("triathlon_user") || "null");
+            if (!u || !u.token) return;
+            const exp = Number(String(u.token).split(".")[2]);
+            if (!exp || exp - Date.now() > 60 * 86400000) return;      // còn dài, chưa cần gia hạn
+            callSystemAPI("refreshSession", {}, 0).then((res) => {
+                if (res && res.success && res.token) {
+                    const cur = JSON.parse(localStorage.getItem("triathlon_user") || "null") || u;
+                    localStorage.setItem("triathlon_user", JSON.stringify({ ...cur, token: res.token, role: res.role || cur.role }));
+                }
+            }).catch(() => { /* lỗi mạng: thử lại lần mở sau */ });
+        } catch (_) { /* bỏ qua */ }
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", keepSignedIn);
+    else keepSignedIn();
+
     window.TLN = TLN;
     window.callSystemAPI = callSystemAPI;
     window.loadCached = loadCached;

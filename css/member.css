@@ -74,7 +74,7 @@
 .cup-row { margin-bottom: 14px; }
 .cup-line { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
 .cup-line b { font-size: 14px; color: var(--muted); white-space: nowrap; }
-.bar { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.bar { height: 10px; border-radius: var(--btn-r); background: var(--surface-2); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: inherit; background: var(--bar, var(--accent)); }
 .bar.k-swim { --bar: var(--swim); } .bar.k-bike { --bar: var(--bike); } .bar.k-run { --bar: var(--run); }
 .cup-sub { margin: 18px 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; }
@@ -105,7 +105,7 @@
 .tr-stats span { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); }
 .tr-rhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .tr-rhead .tr-sub { margin: 0; text-align: right; }
-.tr-rbar { position: relative; height: 14px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.tr-rbar { position: relative; height: 14px; border-radius: var(--btn-r); background: var(--surface-2); overflow: hidden; }
 .tr-rbar.big { height: 18px; }
 .tr-rbar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; background: var(--accent); transition: width .6s var(--ease); }
 .tr-rbar i { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--surface); }
@@ -140,6 +140,6 @@
 .tr-explain p { margin-top: 12px; color: var(--muted); font-size: 15px; line-height: 1.6; }
 .tr-recbig { display: grid; gap: 8px; padding: 10px 0 20px; }
 .tr-recbig .tr-rbar { margin-top: 14px; }
-.tr-rbar.t-rest .fill { background: var(--bad); } .tr-rbar.t-easy .fill { background: var(--gold); } .tr-rbar.t-go .fill { background: #34d399; }
+.tr-rbar.t-rest .fill { background: color-mix(in srgb, var(--accent) 45%, var(--muted)); } .tr-rbar.t-easy .fill { background: color-mix(in srgb, var(--accent) 72%, var(--muted)); } .tr-rbar.t-go .fill { background: var(--accent); }
 .tr-tier { margin-top: 10px; font-size: 14px; font-weight: 700; }
-.tr-tier.t-rest { color: var(--bad); } .tr-tier.t-easy { color: var(--gold); } .tr-tier.t-go { color: #34d399; }
+.tr-tier.t-rest { color: var(--muted); } .tr-tier.t-easy { color: color-mix(in srgb, var(--accent-ink) 75%, var(--muted)); } .tr-tier.t-go { color: var(--accent-ink); }

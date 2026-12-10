@@ -152,7 +152,7 @@
         setText("userDeviation", me?.deviation || "--");
         setText("userEffort", me ? `${calcPoints(parseNum(swim), parseNum(bike), parseNum(run)).toFixed(0)}đ` : "--");
         setText("deviationStatus", me
-            ? (me.deviation ? `Độ lệch: ${me.deviation}` : "Đang cập nhật chỉ số độ lệch...")
+            ? (me.deviation ? (() => { const B = TLN.devBand && TLN.devBand(parseFloat(me.deviation)); return `Độ lệch: ${me.deviation}` + (B ? ` · ${B.label}` : ""); })() : "Đang cập nhật chỉ số độ lệch...")
             : "Chưa có dữ liệu phân tích.");
         setText("trainingSuggestion", me
             ? (me.missing || "Chưa có đề xuất tập luyện mới.")
@@ -345,9 +345,11 @@
                 level, goal, injury, note: noteText
             });
             if (res && res.success) {
+                const prevCup = myCup && myCup.k;
                 TLN.ui.closeSheet();
                 toast("🎉 Ghi nhận thành công!");
                 await loadDashboard();
+                if (TLN.fx) { TLN.fx.confetti(); if (prevCup && myCup && myCup.k > prevCup) setTimeout(TLN.fx.fireworks, 600); }
             } else {
                 toast("❌ " + (res?.msg || "Không thể kết nối hệ thống"), "err", 3600);
             }
