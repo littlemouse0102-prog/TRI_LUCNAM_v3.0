@@ -221,7 +221,7 @@
              <div class="set-sec" data-role="musicsec">
                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
                      <div class="cap">NHẠC NỀN</div>
-                     ${window.TLN && TLN.music ? `<button type="button" data-role="music" aria-label="Nhạc nền" aria-pressed="${TLN.music.on}" style="display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:inherit;font-size:14px;font-weight:600"><i class="fa-solid ${TLN.music.on ? "fa-volume-high" : "fa-volume-xmark"}"></i> ${TLN.music.on ? "Nhạc: Bật" : "Nhạc: Tắt"}</button>` : ""}
+                     ${window.TLN && TLN.music ? `<span style="display:inline-flex;gap:8px"><button type="button" data-role="musicrandom" aria-label="Ngẫu nhiên" aria-pressed="${!!TLN.music.random}" style="display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:1px solid ${TLN.music.random ? "var(--accent-ink)" : "var(--line)"};background:${TLN.music.random ? "color-mix(in srgb, var(--accent-ink) 18%, var(--surface))" : "var(--surface)"};color:inherit;font-size:14px;font-weight:600"><i class="fa-solid fa-shuffle"></i> Ngẫu nhiên</button><button type="button" data-role="music" aria-label="Nhạc nền" aria-pressed="${TLN.music.on}" style="display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:inherit;font-size:14px;font-weight:600"><i class="fa-solid ${TLN.music.on ? "fa-volume-high" : "fa-volume-xmark"}"></i> ${TLN.music.on ? "Nhạc: Bật" : "Nhạc: Tắt"}</button></span>` : ""}
                  </div>
                  <div data-role="musicbox"></div>
              </div>
@@ -259,6 +259,16 @@
                 sh.querySelectorAll("[data-style-id]").forEach((b) => b.classList.toggle("active", b === sc));
                 sh.querySelector('[data-role="modebox"]').innerHTML = modeBox(modes, modePref());
                 sh.querySelectorAll(".swatch").forEach((b) => b.classList.toggle("active", +b.dataset.accent === accentId()));
+                return;
+            }
+            const mr = e.target.closest('[data-role="musicrandom"]');
+            if (mr && TLN.music) {
+                const r = !TLN.music.random;
+                TLN.music.setRandom(r);
+                mr.setAttribute("aria-pressed", r);
+                mr.style.borderColor = r ? "var(--accent-ink)" : "var(--line)";
+                mr.style.background = r ? "color-mix(in srgb, var(--accent-ink) 18%, var(--surface))" : "var(--surface)";
+                setTimeout(() => { const sel = sh.querySelector('[data-role="musictrack"]'); if (sel) sel.value = TLN.music.track; }, 400);
                 return;
             }
             const mu = e.target.closest('[data-role="music"]');
